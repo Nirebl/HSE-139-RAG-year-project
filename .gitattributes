@@ -1,0 +1,2 @@
+# The frozen manifest's SHA-256 must agree across checkouts.
+/reports/checkpoint-3-dl-retrieval/split.json text eol=lf

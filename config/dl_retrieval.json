@@ -1,0 +1,26 @@
+{
+  "revision": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+  "data_directory": "multimodal-documentation-qa/data",
+  "questions_sha256": "0dea68fff10e75a80ee7f01a1032cfc9c5daf3c7fcafa0aff4403741f8569b84",
+  "corpora_sha256": {
+    "matplotlib": "1a6a9cb060eb7135b27f133d1f3270f1fecaff482ffff5c9e554bcb313e16bea",
+    "blender": "96a84725abbc9a393abeb6884f95352ed17a2b5f408530ac7fcc5944783f982e",
+    "qgis": "782e2ed8b9c2c39d5465c7edc6738b0ec82832c0340216e5ab8b0c04ae75f996"
+  },
+  "split": {
+    "seed": 42,
+    "weights": {"train": 70, "validation": 15, "test": 15},
+    "query_similarity": 0.8,
+    "title_similarity": 0.65,
+    "linked_questions": [["blender:314539", "blender:273541"]]
+  },
+  "evaluation": {
+    "primary": "MRR@10",
+    "secondary": ["Hit@5", "Recall@5", "Recall@10"],
+    "curator_approval": "pending",
+    "missing_targets": "keep_in_recall_denominator",
+    "unlabeled_query": "error",
+    "empty_ranking": "zero",
+    "aggregation": "mean_over_questions"
+  }
+}
