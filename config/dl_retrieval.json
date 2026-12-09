@@ -62,5 +62,10 @@
     "seed": 42,
     "percentages": [10, 25, 50, 100],
     "full_run": "bge-full-seed42-v1"
+  },
+  "augmentation": {
+    "seed": 42,
+    "variants": ["paraphrase", "typo", "combined"],
+    "reference_run": "bge-full-seed42-v1"
   }
 }

@@ -30,14 +30,16 @@ def _write_json(path: Path, payload: dict) -> None:
         file.write("\n")
 
 
-def _validate_point(
+def validate_run(
     report: dict, subset: dict, full_pairs: dict, snapshot: Snapshot, split: dict, config: dict,
+    *, seed: int,
 ) -> None:
+    """Verify supervised examples, training budget and metrics against saved rankings."""
     training = config["training"]
     baseline = config["baselines"]
     selection = config["metric_selection"]
     if (
-        report["seed"] != config["learning_curve"]["seed"]
+        report["seed"] != seed
         or report["data"] != split["snapshot"]
         or report["split_sha256"] != baseline["manifest_sha256"]
         or report["bge"] != baseline["bge"]
@@ -126,7 +128,7 @@ def summarize(snapshot: Snapshot, split: dict, config: dict) -> dict:
                 or report["subset_manifest_sha256_lf"] != digest
             ):
                 raise ValueError(f"Run is not bound to subset {percent}%")
-        _validate_point(report, subset, full_pairs, snapshot, split, config)
+        validate_run(report, subset, full_pairs, snapshot, split, config, seed=seed)
         points.append({
             "train_percent": percent, "run_id": report["run_id"], "report_sha256_lf": report_digest,
             "question_count": subset["question_count"], "questions_by_domain": subset["questions_by_domain"],

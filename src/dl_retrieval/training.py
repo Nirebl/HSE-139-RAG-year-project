@@ -11,7 +11,7 @@ import sys
 import time
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -21,6 +21,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from torch.nn.functional import cross_entropy
 from transformers import AutoModel
 
+from .augmentation import verified_variants
 from .baselines import _chunk_scores, _source_hashes
 from .bge import frozen_embeddings, load_bge, normalized_cls, tokenize_bge
 from .data import CONFIG_PATH, ROOT, Snapshot, load_snapshot
@@ -217,7 +218,9 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--run-id", help="Unique ID for a separately recorded run")
-    parser.add_argument("--train-percent", type=int, help="Train on a frozen learning-curve subset")
+    series = parser.add_mutually_exclusive_group()
+    series.add_argument("--train-percent", type=int, help="Train on a frozen learning-curve subset")
+    series.add_argument("--augmentation", help="Train with one reviewed prose-augmentation variant")
     parser.add_argument(
         "--allow-provisional-metric", action="store_true",
         help="Record an explicitly authorized main run before metric confirmation",
@@ -248,6 +251,12 @@ def main() -> None:
             parser.error("Use a configured reduced percentage and the learning-curve seed")
         condition = "learning_curve"
         run_label = f"curve-{args.train_percent}pct"
+    if args.augmentation is not None:
+        augmentation = config["augmentation"]
+        if args.smoke or args.seed != augmentation["seed"] or args.augmentation not in augmentation["variants"]:
+            parser.error("Use a configured augmentation variant and its study seed")
+        condition = "augmentation"
+        run_label = f"aug-{args.augmentation}"
     run_id = args.run_id or f"bge-{run_label}-seed{args.seed}-v1"
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", run_id):
         parser.error("Invalid run ID")
@@ -275,6 +284,14 @@ def main() -> None:
     if subset is not None and len(pairs) != subset["positive_pairs"]:
         raise ValueError("Selected pairs differ from the frozen learning-curve budget")
     known = known_positive_pages(snapshot, train_ids, manifest["groups"])
+    training_snapshot = snapshot
+    augmentation_details = {}
+    if args.augmentation is not None:
+        replacements, audit_digest = verified_variants(snapshot, manifest, config, args.augmentation)
+        training_snapshot = replace(snapshot, questions={**snapshot.questions, **replacements})
+        augmentation_details = {
+            "augmentation": args.augmentation, "augmentation_audit_sha256_lf": audit_digest,
+        }
     torch.manual_seed(args.seed)
     tokenizer, model = load_bge(baseline["bge"], device)
     if any(not parameter.requires_grad for parameter in model.parameters()):
@@ -285,7 +302,7 @@ def main() -> None:
         torch.cuda.reset_peak_memory_stats(device)
     start_train = time.perf_counter()
     logs, used_pairs = _training_steps(
-        model, tokenizer, snapshot, pairs, known, settings, baseline["bge"], device, args.seed, args.smoke,
+        model, tokenizer, training_snapshot, pairs, known, settings, baseline["bge"], device, args.seed, args.smoke,
     )
     duration = time.perf_counter() - start_train
     if subset is not None and len(logs) != subset["steps"]:
@@ -297,7 +314,12 @@ def main() -> None:
     digest = _save_checkpoint(model, checkpoint, sample_name, after)
     source_hashes = _source_hashes()
     directory = Path(__file__).resolve().parent
-    for name in (("training.py", "subsets.py") if curve_details else ("training.py",)):
+    names = ["training.py"]
+    if curve_details:
+        names.append("subsets.py")
+    if augmentation_details:
+        names.append("augmentation.py")
+    for name in names:
         source = directory / name
         source_hashes[source.relative_to(ROOT).as_posix()] = hashlib.sha256(
             source.read_text(encoding="utf-8").encode()
@@ -309,6 +331,7 @@ def main() -> None:
         "source_sha256_lf": source_hashes, "metric_selection": selection,
         "allow_provisional_metric": args.allow_provisional_metric,
         **curve_details,
+        **augmentation_details,
         "training": {**settings, "actual_steps": len(logs), "log": logs},
         "bge": baseline["bge"], "positive_token_pattern": baseline["token_pattern"],
         "positive_algorithm": "max_tfidf_cosine_per_labeled_page_then_chunk_id",

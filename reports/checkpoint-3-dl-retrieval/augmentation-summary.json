@@ -1,0 +1,107 @@
+{
+  "split": "validation",
+  "validation_question_count": 53,
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "augmentation_audit_sha256_lf": "f1b37825d66a27b3d5660b50407104a803ee0e6a58ae100d94067a173192608e",
+  "seed": 42,
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": [
+      "Hit@5",
+      "Recall@5",
+      "Recall@10"
+    ],
+    "status": "provisional"
+  },
+  "train_question_count": 246,
+  "positive_pairs": 335,
+  "epochs": 3,
+  "training_steps": 66,
+  "both_edits_questions": 66,
+  "conditions": [
+    {
+      "mode": "original",
+      "run_id": "bge-full-seed42-v1",
+      "report_sha256_lf": "5fc67ce85d74b39fb1a362921af31638a9e050e02fb65a3b43f2299715cfb10f",
+      "coverage": null,
+      "metrics": {
+        "MRR@10": 0.1939652590595987,
+        "Hit@5": 0.2641509433962264,
+        "Recall@5": 0.2358490566037736,
+        "Recall@10": 0.42452830188679247
+      },
+      "delta_from_original": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      }
+    },
+    {
+      "mode": "paraphrase",
+      "run_id": "bge-aug-paraphrase-seed42-v1",
+      "report_sha256_lf": "8b03dc79d80dbbae7e6c6e117364dd241db3609157a79bc6a250a4152cc149fa",
+      "coverage": {
+        "changed_questions": 92,
+        "fallback_questions": 154,
+        "changed_fraction": 0.37398373983739835
+      },
+      "metrics": {
+        "MRR@10": 0.1940700808625337,
+        "Hit@5": 0.3018867924528302,
+        "Recall@5": 0.2641509433962264,
+        "Recall@10": 0.4056603773584906
+      },
+      "delta_from_original": {
+        "MRR@10": 0.00010482180293500121,
+        "Hit@5": 0.037735849056603765,
+        "Recall@5": 0.028301886792452824,
+        "Recall@10": -0.018867924528301883
+      }
+    },
+    {
+      "mode": "typo",
+      "run_id": "bge-aug-typo-seed42-v1",
+      "report_sha256_lf": "166d743fb8f00ed44241206ea74e743adfe598df2cb07d9236b6925f6643b1e6",
+      "coverage": {
+        "changed_questions": 163,
+        "fallback_questions": 83,
+        "changed_fraction": 0.6626016260162602
+      },
+      "metrics": {
+        "MRR@10": 0.18731656184486373,
+        "Hit@5": 0.2641509433962264,
+        "Recall@5": 0.2358490566037736,
+        "Recall@10": 0.37735849056603776
+      },
+      "delta_from_original": {
+        "MRR@10": -0.006648697214734961,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": -0.047169811320754707
+      }
+    },
+    {
+      "mode": "combined",
+      "run_id": "bge-aug-combined-seed42-v1",
+      "report_sha256_lf": "c9b8645491b6648694f4b222a902dbd28970a7c63dbb08837055176167ce8717",
+      "coverage": {
+        "changed_questions": 189,
+        "fallback_questions": 57,
+        "changed_fraction": 0.7682926829268293
+      },
+      "metrics": {
+        "MRR@10": 0.19234052111410602,
+        "Hit@5": 0.2641509433962264,
+        "Recall@5": 0.2358490566037736,
+        "Recall@10": 0.41509433962264153
+      },
+      "delta_from_original": {
+        "MRR@10": -0.0016247379454926714,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": -0.009433962264150941
+      }
+    }
+  ]
+}
