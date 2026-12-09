@@ -1,5 +1,8 @@
 import random
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
 
 import torch
 
@@ -10,6 +13,7 @@ from src.dl_retrieval.training import (
     epoch_batches,
     excluded_negatives,
     known_positive_pages,
+    main,
     select_positive_pairs,
 )
 
@@ -87,6 +91,21 @@ class OptimizationTests(unittest.TestCase):
         self.assertEqual(sorted(len(batch) for batch in batches), [2, 2, 3, 3])
         self.assertTrue(all(len({snapshot.questions[p.question_id].domain for p in batch}) == 1
                             for batch in batches))
+
+    def test_explicit_run_flag_allows_provisional_metric_without_changing_status(self):
+        argv = ["training", "--seed", "42", "--device", "cpu", "--run-id", "test-provisional"]
+        with patch("sys.argv", argv), redirect_stderr(StringIO()) as errors:
+            with self.assertRaises(SystemExit) as failure:
+                main()
+            self.assertEqual(failure.exception.code, 2)
+            self.assertIn("explicit provisional authorization", errors.getvalue())
+        with (
+            patch("sys.argv", [*argv, "--allow-provisional-metric"]),
+            patch("src.dl_retrieval.training.load_snapshot", side_effect=RuntimeError("ready to load data")) as read,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "ready to load data"):
+                main()
+            self.assertEqual(read.call_args.args[0]["metric_selection"]["status"], "provisional")
 
 
 if __name__ == "__main__":

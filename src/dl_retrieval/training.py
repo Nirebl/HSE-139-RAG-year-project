@@ -216,6 +216,10 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--run-id", help="Unique ID for a separately recorded run")
+    parser.add_argument(
+        "--allow-provisional-metric", action="store_true",
+        help="Record an explicitly authorized main run before metric confirmation",
+    )
     args = parser.parse_args()
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     settings = config["training"]
@@ -223,8 +227,11 @@ def main() -> None:
     select_metrics(selection["primary"], selection["secondary"])
     if args.seed not in settings["seeds"]:
         parser.error("Seed is outside the configured series")
-    if not args.smoke and selection["status"] != "confirmed":
-        parser.error("The task requires metric confirmation before the main training runs")
+    status = selection["status"]
+    if not args.smoke and status != "confirmed" and not (
+        status == "provisional" and args.allow_provisional_metric
+    ):
+        parser.error("Main runs require a confirmed metric or explicit provisional authorization")
     device = torch.device(args.device)
     if device.type == "cuda" and (
         not torch.cuda.is_available() or not torch.cuda.is_bf16_supported()
@@ -275,6 +282,7 @@ def main() -> None:
         "command": ["python", "-B", "-m", "src.dl_retrieval.training", *sys.argv[1:]],
         "data": manifest["snapshot"], "split_sha256": baseline["manifest_sha256"],
         "source_sha256_lf": source_hashes, "metric_selection": selection,
+        "allow_provisional_metric": args.allow_provisional_metric,
         "training": {**settings, "actual_steps": len(logs), "log": logs},
         "bge": baseline["bge"], "positive_token_pattern": baseline["token_pattern"],
         "positive_algorithm": "max_tfidf_cosine_per_labeled_page_then_chunk_id",
