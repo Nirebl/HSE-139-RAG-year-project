@@ -43,5 +43,19 @@
         "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
       }
     }
+  },
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": ["Hit@5", "Recall@5", "Recall@10"],
+    "status": "provisional"
+  },
+  "training": {
+    "seeds": [42, 123, 2026],
+    "epochs": 3,
+    "batch_size": 16,
+    "smoke_steps": 2,
+    "temperature": 0.05,
+    "optimizer": {"learning_rate": 0.00002, "weight_decay": 0.01, "max_grad_norm": 1.0},
+    "cuda_precision": "bfloat16"
   }
 }

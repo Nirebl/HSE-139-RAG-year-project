@@ -6,7 +6,7 @@ import json
 import platform
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from datetime import datetime, timezone
 from importlib.metadata import version
@@ -20,6 +20,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from .bge import frozen_embeddings, load_bge
 from .data import CONFIG_PATH, ROOT, Snapshot, load_snapshot
 from .evaluation import evaluate
+from .metrics import DEFAULT_METRICS, RankingMetric, select_metrics
 from .splits import MANIFEST_PATH
 
 
@@ -66,7 +67,10 @@ def _chunk_scores(
     }
 
 
-def run_baselines(snapshot: Snapshot, ids: list[str], settings: dict, device: torch.device) -> dict:
+def run_baselines(
+    snapshot: Snapshot, ids: list[str], settings: dict, device: torch.device,
+    *, metrics: Mapping[str, RankingMetric] = DEFAULT_METRICS,
+) -> dict:
     """Score and evaluate exactly the same known-domain candidates for every method."""
     bge = settings["bge"]
     tokenizer, model = load_bge(bge, device)
@@ -100,7 +104,7 @@ def run_baselines(snapshot: Snapshot, ids: list[str], settings: dict, device: to
         "candidate_counts": domain_counts,
         "seconds": {name: round(seconds, 3) for name, seconds in timings.items()},
         "methods": {
-            method: asdict(evaluate(snapshot, ids, method_scores))
+            method: asdict(evaluate(snapshot, ids, method_scores, metrics=metrics))
             for method, method_scores in scores.items()
         },
     }
@@ -108,7 +112,7 @@ def run_baselines(snapshot: Snapshot, ids: list[str], settings: dict, device: to
 
 def _source_hashes() -> dict[str, str]:
     directory = Path(__file__).resolve().parent
-    names = ("baselines.py", "bge.py", "data.py", "evaluation.py")
+    names = ("baselines.py", "bge.py", "data.py", "evaluation.py", "metrics.py")
     return {
         (directory / name).relative_to(ROOT).as_posix(): hashlib.sha256(
             (directory / name).read_text(encoding="utf-8").encode()
@@ -132,6 +136,8 @@ def main() -> None:
     snapshot = load_snapshot(config)
     settings = config["baselines"]
     ids = validation_ids(MANIFEST_PATH, settings["manifest_sha256"], snapshot)
+    selection = config["metric_selection"]
+    metrics = select_metrics(selection["primary"], selection["secondary"])
     report = {
         "run_id": RUN_ID,
         "started_utc": datetime.now(timezone.utc).isoformat(),
@@ -141,6 +147,7 @@ def main() -> None:
         "question_ids": ids,
         "data": {"revision": snapshot.revision, "sha256": snapshot.sha256},
         "evaluation": config["evaluation"],
+        "metric_selection": selection,
         "settings": settings,
         "source_sha256_lf": _source_hashes(),
         "optimizer_steps": 0,
@@ -156,7 +163,7 @@ def main() -> None:
             "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
             "cuda": torch.version.cuda if device.type == "cuda" else None,
         },
-        **run_baselines(snapshot, ids, settings, device),
+        **run_baselines(snapshot, ids, settings, device, metrics=metrics),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8", newline="\n") as file:

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from src.dl_retrieval.data import Chunk, Question, Snapshot, load_snapshot
 from src.dl_retrieval.evaluation import evaluate
+from src.dl_retrieval.metrics import RankingMetric, select_metrics
 from src.dl_retrieval.splits import build_manifest
 
 
@@ -152,6 +153,26 @@ class EvaluationTests(unittest.TestCase):
         result = evaluate(self.snapshot, [self.q3.id], {self.q3.id: self.scores})
         self.assertEqual(result.queries[self.q3.id].missing_targets, self.q3.targets)
         self.assertEqual(tuple(result.metrics.values()), (0, 0, 0, 0))
+
+    def test_metric_switch_uses_same_ranker_with_the_requested_cutoff(self):
+        hits = RankingMetric(12, lambda pages, targets: float(not targets.isdisjoint(pages)))
+        selected = select_metrics("FixtureHit@12", [], {"FixtureHit@12": hits})
+        result = evaluate(self.snapshot, [self.q2.id], {self.q2.id: self.scores}, metrics=selected)
+        self.assertEqual(result.queries[self.q2.id].top_pages, tuple(self.ids))
+        self.assertEqual(result.queries[self.q2.id].rr_at_10, 0.0)
+        self.assertEqual(result.metrics, {"FixtureHit@12": 1.0})
+        self.assertEqual(result.metrics_by_question, {self.q2.id: {"FixtureHit@12": 1.0}})
+        self.assertEqual(list(select_metrics("Recall@10", ["MRR@10"])), ["Recall@10", "MRR@10"])
+        with self.assertRaisesRegex(ValueError, "must be distinct"):
+            select_metrics("MRR@10", ["MRR@10"])
+
+    def test_metric_switch_preserves_zero_for_empty_rankings_and_unavailable_targets(self):
+        custom = {"Fixture": RankingMetric(10, lambda pages, targets: 1.0)}
+        result = evaluate(
+            self.snapshot, [self.q1.id, self.q3.id],
+            {self.q1.id: {}, self.q3.id: self.scores}, metrics=custom,
+        )
+        self.assertEqual(result.metrics, {"Fixture": 0.0})
 
     def test_rejects_foreign_chunks_incomplete_batches_and_nonfinite_scores(self):
         for scores, message in (
