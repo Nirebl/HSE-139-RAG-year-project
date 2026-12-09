@@ -57,5 +57,10 @@
     "temperature": 0.05,
     "optimizer": {"learning_rate": 0.00002, "weight_decay": 0.01, "max_grad_norm": 1.0},
     "cuda_precision": "bfloat16"
+  },
+  "learning_curve": {
+    "seed": 42,
+    "percentages": [10, 25, 50, 100],
+    "full_run": "bge-full-seed42-v1"
   }
 }

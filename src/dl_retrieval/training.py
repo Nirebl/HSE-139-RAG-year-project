@@ -27,6 +27,7 @@ from .data import CONFIG_PATH, ROOT, Snapshot, load_snapshot
 from .evaluation import evaluate
 from .metrics import select_metrics
 from .splits import MANIFEST_PATH, SPLITS
+from .subsets import SUBSETS_PATH, read_subsets
 
 
 @dataclass(frozen=True)
@@ -216,6 +217,7 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--run-id", help="Unique ID for a separately recorded run")
+    parser.add_argument("--train-percent", type=int, help="Train on a frozen learning-curve subset")
     parser.add_argument(
         "--allow-provisional-metric", action="store_true",
         help="Record an explicitly authorized main run before metric confirmation",
@@ -239,7 +241,14 @@ def main() -> None:
     ):
         parser.error("This CUDA training configuration requires BF16 support")
     condition = "smoke" if args.smoke else "full"
-    run_id = args.run_id or f"bge-{condition}-seed{args.seed}-v1"
+    run_label = condition
+    if args.train_percent is not None:
+        curve = config["learning_curve"]
+        if args.smoke or args.seed != curve["seed"] or args.train_percent not in curve["percentages"][:-1]:
+            parser.error("Use a configured reduced percentage and the learning-curve seed")
+        condition = "learning_curve"
+        run_label = f"curve-{args.train_percent}pct"
+    run_id = args.run_id or f"bge-{run_label}-seed{args.seed}-v1"
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", run_id):
         parser.error("Invalid run ID")
     checkpoint = ROOT / "models" / "checkpoint-3-dl-retrieval" / run_id
@@ -252,7 +261,19 @@ def main() -> None:
     baseline = config["baselines"]
     manifest = _read_manifest(MANIFEST_PATH, baseline["manifest_sha256"], snapshot)
     train_ids = manifest["splits"]["train"]
+    subset = None
+    curve_details = {}
+    if args.train_percent is not None:
+        subsets, digest = read_subsets(SUBSETS_PATH, snapshot, manifest, config)
+        subset = subsets[str(args.train_percent)]
+        train_ids = subset["question_ids"]
+        curve_details = {
+            "train_percent": args.train_percent, "train_question_ids": train_ids,
+            "subset_manifest_sha256_lf": digest,
+        }
     pairs = select_positive_pairs(snapshot, train_ids, baseline["token_pattern"])
+    if subset is not None and len(pairs) != subset["positive_pairs"]:
+        raise ValueError("Selected pairs differ from the frozen learning-curve budget")
     known = known_positive_pages(snapshot, train_ids, manifest["groups"])
     torch.manual_seed(args.seed)
     tokenizer, model = load_bge(baseline["bge"], device)
@@ -267,22 +288,27 @@ def main() -> None:
         model, tokenizer, snapshot, pairs, known, settings, baseline["bge"], device, args.seed, args.smoke,
     )
     duration = time.perf_counter() - start_train
+    if subset is not None and len(logs) != subset["steps"]:
+        raise ValueError("Actual steps differ from the frozen learning-curve budget")
     after = parameter.detach().cpu()
     if not logs or torch.equal(before, after):
         raise ValueError("Training did not update the checked parameter")
     peak_memory = torch.cuda.max_memory_reserved(device) if device.type == "cuda" else None
     digest = _save_checkpoint(model, checkpoint, sample_name, after)
     source_hashes = _source_hashes()
-    source = Path(__file__).resolve()
-    source_hashes[source.relative_to(ROOT).as_posix()] = hashlib.sha256(
-        source.read_text(encoding="utf-8").encode()
-    ).hexdigest()
+    directory = Path(__file__).resolve().parent
+    for name in (("training.py", "subsets.py") if curve_details else ("training.py",)):
+        source = directory / name
+        source_hashes[source.relative_to(ROOT).as_posix()] = hashlib.sha256(
+            source.read_text(encoding="utf-8").encode()
+        ).hexdigest()
     report = {
         "run_id": run_id, "condition": condition, "seed": args.seed, "started_utc": start_utc,
         "command": ["python", "-B", "-m", "src.dl_retrieval.training", *sys.argv[1:]],
         "data": manifest["snapshot"], "split_sha256": baseline["manifest_sha256"],
         "source_sha256_lf": source_hashes, "metric_selection": selection,
         "allow_provisional_metric": args.allow_provisional_metric,
+        **curve_details,
         "training": {**settings, "actual_steps": len(logs), "log": logs},
         "bge": baseline["bge"], "positive_token_pattern": baseline["token_pattern"],
         "positive_algorithm": "max_tfidf_cosine_per_labeled_page_then_chunk_id",
