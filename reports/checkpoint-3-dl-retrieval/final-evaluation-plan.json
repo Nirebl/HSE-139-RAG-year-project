@@ -1,0 +1,101 @@
+{
+  "frozen_utc": "2026-12-09T07:27:07.654284+00:00",
+  "split": "test",
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "data": {
+    "revision": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+    "sha256": {
+      "multimodal-documentation-qa/data/blender-corpus.json.gz": "96a84725abbc9a393abeb6884f95352ed17a2b5f408530ac7fcc5944783f982e",
+      "multimodal-documentation-qa/data/matplotlib-corpus.json.gz": "1a6a9cb060eb7135b27f133d1f3270f1fecaff482ffff5c9e554bcb313e16bea",
+      "multimodal-documentation-qa/data/qgis-corpus.json.gz": "782e2ed8b9c2c39d5465c7edc6738b0ec82832c0340216e5ab8b0c04ae75f996",
+      "multimodal-documentation-qa/data/questions.jsonl": "0dea68fff10e75a80ee7f01a1032cfc9c5daf3c7fcafa0aff4403741f8569b84"
+    }
+  },
+  "question_count": 53,
+  "models": {
+    "TF-IDF": {
+      "validation_report": "validation-baselines.json",
+      "validation_report_sha256_lf": "34c14203c6cfc23e26a9aac9e254992f29e0759d6ef4a4a63c734aeb119d3929"
+    },
+    "BM25": {
+      "validation_report": "validation-baselines.json",
+      "validation_report_sha256_lf": "34c14203c6cfc23e26a9aac9e254992f29e0759d6ef4a4a63c734aeb119d3929"
+    },
+    "BGE frozen": {
+      "validation_report": "validation-baselines.json",
+      "validation_report_sha256_lf": "34c14203c6cfc23e26a9aac9e254992f29e0759d6ef4a4a63c734aeb119d3929"
+    },
+    "BGE seed 42": {
+      "validation_report": "bge-full-seed42-v1.json",
+      "validation_report_sha256_lf": "5fc67ce85d74b39fb1a362921af31638a9e050e02fb65a3b43f2299715cfb10f",
+      "seed": 42,
+      "checkpoint": {
+        "directory": "models/checkpoint-3-dl-retrieval/bge-full-seed42-v1",
+        "weights_sha256": "4911cb04c5c9768e85090afe30cdf39d38956159ceff14b12e533bf821a28e5c",
+        "verified_parameter": "embeddings.word_embeddings.weight"
+      }
+    },
+    "BGE seed 123": {
+      "validation_report": "bge-full-seed123-v1.json",
+      "validation_report_sha256_lf": "785453360f559a5937ff3b837c37da37b59ca132caa6f7a6eee4b06c70c3b4fa",
+      "seed": 123,
+      "checkpoint": {
+        "directory": "models/checkpoint-3-dl-retrieval/bge-full-seed123-v1",
+        "weights_sha256": "f6ffcad4281b644e667ecabafd551731e3dfe8f81d7d37fe3cdb555228070d6a",
+        "verified_parameter": "embeddings.word_embeddings.weight"
+      }
+    },
+    "BGE seed 2026": {
+      "validation_report": "bge-full-seed2026-v1.json",
+      "validation_report_sha256_lf": "fb2af23ce332d7db553746c011fea2485d4e7a7a964f38c83f1731de522fc60e",
+      "seed": 2026,
+      "checkpoint": {
+        "directory": "models/checkpoint-3-dl-retrieval/bge-full-seed2026-v1",
+        "weights_sha256": "08cf1f09b7b681f96448d9b3ee49a104f229d2bea46a5494ae53ec0b57f0fe67",
+        "verified_parameter": "embeddings.word_embeddings.weight"
+      }
+    }
+  },
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": [
+      "Hit@5",
+      "Recall@5",
+      "Recall@10"
+    ],
+    "status": "provisional"
+  },
+  "baseline_settings": {
+    "manifest_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+    "token_pattern": "(?u)\\b\\w+\\b",
+    "bm25": {
+      "k1": 1.2,
+      "b": 0.75,
+      "epsilon": 0.25
+    },
+    "bge": {
+      "model_id": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "local_directory": "models/bge-small-en-v1.5",
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "max_length": 512,
+      "batch_size": 64,
+      "sha256": {
+        "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+        "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+        "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+        "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+        "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      }
+    }
+  },
+  "condition_selection": "three required baselines and three main seeds; subsets and augmentation stay on validation",
+  "error_sample": {
+    "trained": "BGE seed 42",
+    "frozen": "BGE frozen",
+    "seed": 42,
+    "examples_per_domain": 4,
+    "order": "one per hit pattern at top 10 per domain, then fill by SHA-256(seed:question_id)"
+  }
+}

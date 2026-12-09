@@ -181,8 +181,9 @@ def _training_steps(
     return logs, list(used_pairs)
 
 
-def _validation(model, tokenizer, snapshot: Snapshot, ids: list[str], settings: dict,
-                device: torch.device, selection: dict) -> dict:
+def evaluate_bge(model, tokenizer, snapshot: Snapshot, ids: list[str], settings: dict,
+                 device: torch.device, selection: dict) -> dict:
+    """Evaluate an encoder on explicit query IDs and their complete domain corpora."""
     scores = {}
     for domain, chunks in snapshot.chunks.items():
         domain_ids = [qid for qid in ids if snapshot.questions[qid].domain == domain]
@@ -348,7 +349,7 @@ def main() -> None:
             )},
             "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
         },
-        "validation": None if args.smoke else _validation(
+        "validation": None if args.smoke else evaluate_bge(
             model, tokenizer, snapshot, manifest["splits"]["validation"], baseline["bge"], device, selection,
         ),
     }

@@ -67,5 +67,9 @@
     "seed": 42,
     "variants": ["paraphrase", "typo", "combined"],
     "reference_run": "bge-full-seed42-v1"
+  },
+  "final_evaluation": {
+    "analysis_seed": 42,
+    "examples_per_domain": 4
   }
 }
