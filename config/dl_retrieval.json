@@ -1,0 +1,75 @@
+{
+  "revision": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+  "data_directory": "multimodal-documentation-qa/data",
+  "questions_sha256": "0dea68fff10e75a80ee7f01a1032cfc9c5daf3c7fcafa0aff4403741f8569b84",
+  "corpora_sha256": {
+    "matplotlib": "1a6a9cb060eb7135b27f133d1f3270f1fecaff482ffff5c9e554bcb313e16bea",
+    "blender": "96a84725abbc9a393abeb6884f95352ed17a2b5f408530ac7fcc5944783f982e",
+    "qgis": "782e2ed8b9c2c39d5465c7edc6738b0ec82832c0340216e5ab8b0c04ae75f996"
+  },
+  "split": {
+    "seed": 42,
+    "weights": {"train": 70, "validation": 15, "test": 15},
+    "query_similarity": 0.8,
+    "title_similarity": 0.65,
+    "linked_questions": [["blender:314539", "blender:273541"]]
+  },
+  "evaluation": {
+    "primary": "MRR@10",
+    "secondary": ["Hit@5", "Recall@5", "Recall@10"],
+    "curator_approval": "pending",
+    "missing_targets": "keep_in_recall_denominator",
+    "unlabeled_query": "error",
+    "empty_ranking": "zero",
+    "aggregation": "mean_over_questions"
+  },
+  "baselines": {
+    "manifest_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+    "token_pattern": "(?u)\\b\\w+\\b",
+    "bm25": {"k1": 1.2, "b": 0.75, "epsilon": 0.25},
+    "bge": {
+      "model_id": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "local_directory": "models/bge-small-en-v1.5",
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "max_length": 512,
+      "batch_size": 64,
+      "sha256": {
+        "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+        "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+        "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+        "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+        "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+      }
+    }
+  },
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": ["Hit@5", "Recall@5", "Recall@10"],
+    "status": "provisional"
+  },
+  "training": {
+    "seeds": [42, 123, 2026],
+    "epochs": 3,
+    "batch_size": 16,
+    "smoke_steps": 2,
+    "temperature": 0.05,
+    "optimizer": {"learning_rate": 0.00002, "weight_decay": 0.01, "max_grad_norm": 1.0},
+    "cuda_precision": "bfloat16"
+  },
+  "learning_curve": {
+    "seed": 42,
+    "percentages": [10, 25, 50, 100],
+    "full_run": "bge-full-seed42-v1"
+  },
+  "augmentation": {
+    "seed": 42,
+    "variants": ["paraphrase", "typo", "combined"],
+    "reference_run": "bge-full-seed42-v1"
+  },
+  "final_evaluation": {
+    "analysis_seed": 42,
+    "examples_per_domain": 4
+  }
+}

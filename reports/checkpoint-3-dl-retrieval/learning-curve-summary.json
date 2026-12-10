@@ -1,0 +1,102 @@
+{
+  "split": "validation",
+  "validation_question_count": 53,
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "subset_manifest_sha256_lf": "c2816eab5509c9e316ded16e7debc6845bccf57e1f51054cf56dd2f4ade2c3ea",
+  "seed": 42,
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": [
+      "Hit@5",
+      "Recall@5",
+      "Recall@10"
+    ],
+    "status": "provisional"
+  },
+  "points": [
+    {
+      "train_percent": 10,
+      "run_id": "bge-curve-10pct-seed42-v1",
+      "report_sha256_lf": "8cc562a040a12362adc33a4096ad12114d20c865b35c75b43f255d28b4eb7cd6",
+      "question_count": 24,
+      "questions_by_domain": {
+        "blender": 7,
+        "qgis": 3,
+        "matplotlib": 14
+      },
+      "positive_pairs": 33,
+      "epochs": 3,
+      "steps_per_epoch": 4,
+      "training_steps": 12,
+      "metrics": {
+        "MRR@10": 0.1655884995507637,
+        "Hit@5": 0.24528301886792453,
+        "Recall@5": 0.20754716981132076,
+        "Recall@10": 0.37735849056603776
+      }
+    },
+    {
+      "train_percent": 25,
+      "run_id": "bge-curve-25pct-seed42-v1",
+      "report_sha256_lf": "6ae9ce0ee28eca7d143229edd19e7e0486e45e70a4e0c0c1ad51b095357360bd",
+      "question_count": 62,
+      "questions_by_domain": {
+        "blender": 19,
+        "qgis": 8,
+        "matplotlib": 35
+      },
+      "positive_pairs": 90,
+      "epochs": 3,
+      "steps_per_epoch": 6,
+      "training_steps": 18,
+      "metrics": {
+        "MRR@10": 0.17777029050613957,
+        "Hit@5": 0.2830188679245283,
+        "Recall@5": 0.2358490566037736,
+        "Recall@10": 0.33962264150943394
+      }
+    },
+    {
+      "train_percent": 50,
+      "run_id": "bge-curve-50pct-seed42-v1",
+      "report_sha256_lf": "b6cbe11aac83ef3457e8160982f3a7aabb4c078917de6948989b52a65d569845",
+      "question_count": 123,
+      "questions_by_domain": {
+        "blender": 37,
+        "qgis": 16,
+        "matplotlib": 70
+      },
+      "positive_pairs": 178,
+      "epochs": 3,
+      "steps_per_epoch": 12,
+      "training_steps": 36,
+      "metrics": {
+        "MRR@10": 0.1891958670260557,
+        "Hit@5": 0.3018867924528302,
+        "Recall@5": 0.2641509433962264,
+        "Recall@10": 0.41509433962264153
+      }
+    },
+    {
+      "train_percent": 100,
+      "run_id": "bge-full-seed42-v1",
+      "report_sha256_lf": "5fc67ce85d74b39fb1a362921af31638a9e050e02fb65a3b43f2299715cfb10f",
+      "question_count": 246,
+      "questions_by_domain": {
+        "blender": 74,
+        "qgis": 32,
+        "matplotlib": 140
+      },
+      "positive_pairs": 335,
+      "epochs": 3,
+      "steps_per_epoch": 22,
+      "training_steps": 66,
+      "metrics": {
+        "MRR@10": 0.1939652590595987,
+        "Hit@5": 0.2641509433962264,
+        "Recall@5": 0.2358490566037736,
+        "Recall@10": 0.42452830188679247
+      }
+    }
+  ]
+}

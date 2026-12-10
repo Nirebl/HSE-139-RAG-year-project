@@ -1,0 +1,95 @@
+{
+  "run_id": "checkpoint-3-bge-main-validation-v1",
+  "split": "validation",
+  "query_count": 53,
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": [
+      "Hit@5",
+      "Recall@5",
+      "Recall@10"
+    ],
+    "status": "provisional"
+  },
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "seed_count": 3,
+  "std_ddof": 1,
+  "runs": [
+    {
+      "seed": 42,
+      "run_id": "bge-full-seed42-v1",
+      "report": "bge-full-seed42-v1.json",
+      "report_sha256_lf": "5fc67ce85d74b39fb1a362921af31638a9e050e02fb65a3b43f2299715cfb10f",
+      "training_steps": 66,
+      "train_pairs": 335,
+      "masked_off_diagonal_total": 703,
+      "train_seconds": 4.6,
+      "validation_metrics": {
+        "MRR@10": 0.1939652590595987,
+        "Hit@5": 0.2641509433962264,
+        "Recall@5": 0.2358490566037736,
+        "Recall@10": 0.42452830188679247
+      }
+    },
+    {
+      "seed": 123,
+      "run_id": "bge-full-seed123-v1",
+      "report": "bge-full-seed123-v1.json",
+      "report_sha256_lf": "785453360f559a5937ff3b837c37da37b59ca132caa6f7a6eee4b06c70c3b4fa",
+      "training_steps": 66,
+      "train_pairs": 335,
+      "masked_off_diagonal_total": 699,
+      "train_seconds": 4.484,
+      "validation_metrics": {
+        "MRR@10": 0.20940401317759808,
+        "Hit@5": 0.33962264150943394,
+        "Recall@5": 0.29245283018867924,
+        "Recall@10": 0.44339622641509435
+      }
+    },
+    {
+      "seed": 2026,
+      "run_id": "bge-full-seed2026-v1",
+      "report": "bge-full-seed2026-v1.json",
+      "report_sha256_lf": "fb2af23ce332d7db553746c011fea2485d4e7a7a964f38c83f1731de522fc60e",
+      "training_steps": 66,
+      "train_pairs": 335,
+      "masked_off_diagonal_total": 730,
+      "train_seconds": 4.515,
+      "validation_metrics": {
+        "MRR@10": 0.19346361185983826,
+        "Hit@5": 0.2830188679245283,
+        "Recall@5": 0.25471698113207547,
+        "Recall@10": 0.4056603773584906
+      }
+    }
+  ],
+  "frozen_reference": {
+    "report": "validation-baselines.json",
+    "run_id": "checkpoint-3-validation-baselines-v1",
+    "metrics": {
+      "MRR@10": 0.19042377957472298,
+      "Hit@5": 0.2830188679245283,
+      "Recall@5": 0.2169811320754717,
+      "Recall@10": 0.36792452830188677
+    }
+  },
+  "seed_statistics": {
+    "MRR@10": {
+      "mean": 0.19894429469901168,
+      "std": 0.009061853864784966
+    },
+    "Hit@5": {
+      "mean": 0.29559748427672955,
+      "std": 0.0392767169710591
+    },
+    "Recall@5": {
+      "mean": 0.2610062893081761,
+      "std": 0.02882123078588578
+    },
+    "Recall@10": {
+      "mean": 0.42452830188679247,
+      "std": 0.018867924528301883
+    }
+  }
+}
