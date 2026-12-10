@@ -288,6 +288,155 @@ def build_notebook():
         display(Markdown("\n\n".join(paragraphs)))
     """)
     prose(r"""
+        ## Hybrid Retrieval · постановка эксперимента
+
+        Проверяем, дополняет ли BM25 семантический поиск BGE. Веса энкодеров не меняются. Корпус, доменное ограничение, разбиение и метрики остаются прежними.
+
+        Для каждого запроса независимо нормализуем оценки каждого метода по min–max (константная строка превращается в нули). Затем объединяем оценки:
+
+        $$s=(1-\alpha)\widehat{s}_{BM25}+\alpha\widehat{s}_{BGE}.$$
+
+        Альтернатива — взвешенное объединение рангов (при совпадении оценок используется средний ранг):
+
+        $$s=\frac{1-\alpha}{k+r_{BM25}}+\frac{\alpha}{k+r_{BGE}}.$$
+
+        В обычном RRF веса равны. Используем полные ранги кандидатов, а не только top-10. В chunk-level варианте сначала объединяем чанки, затем берём максимум по странице. В page-level варианте сначала берём максимум отдельно для BM25 и BGE, затем объединяем страницы. Кешируем матрицы оценок, чтобы не повторять inference при подборе параметров.
+
+        Сетка validation: 21 значение alpha от 0 до 1 с шагом 0.05; k = 1, 5, 10, 20, 40, 60, 100; для Weighted RRF alpha = 0.5, 0.65, 0.75, 0.85, 0.9, 0.95, 1.0. Выбираем общие параметры по среднему MRR@10 трёх дообученных BGE; frozen служит дополнительным ориентиром. Всего 588 строк конфигураций с учётом четырёх моделей (включая совпадающие по ранжированию варианты). Test используется для оценки зафиксированных параметров, а не для их подбора.
+    """)
+    code(r"""
+        import pandas as pd
+        import numpy as np
+        import matplotlib.pyplot as plt
+
+        hybrid_reports = reports / "hybrid"
+        hybrid_metrics = ["MRR@10", "Hit@5", "Recall@5", "Recall@10"]
+        hybrid_labels = {
+            "chunk_weighted": "Chunk Weighted Fusion",
+            "chunk_rrf": "Chunk RRF",
+            "chunk_weighted_rrf": "Chunk Weighted RRF",
+            "page_weighted": "Page Weighted Fusion",
+            "page_weighted_rrf": "Page Weighted RRF",
+            "BGE": "Fine-tuned BGE (mean)",
+        }
+        hybrid_val = pd.read_csv(hybrid_reports / "validation-comparison.csv")
+        hybrid_extended = pd.read_csv(hybrid_reports / "extended-validation-best.csv")
+        hybrid_grid = pd.read_csv(hybrid_reports / "validation-grid.csv")
+        hybrid_ext_grid = pd.read_csv(hybrid_reports / "extended-validation-grid.csv")
+        hybrid_rrf_grid = pd.read_csv(hybrid_reports / "rrf-validation-grid.csv")
+        hybrid_test = pd.read_csv(hybrid_reports / "test-comparison.csv")
+        hybrid_models = pd.read_csv(hybrid_reports / "test-per-model.csv")
+        hybrid_questions = pd.read_csv(hybrid_reports / "test-per-question.csv")
+        hybrid_std = pd.read_csv(hybrid_reports / "test-std.csv")
+        assert len(hybrid_grid) + len(hybrid_rrf_grid) + len(hybrid_ext_grid) == 588
+        assert not hybrid_questions.duplicated(["model", "method", "question_id"]).any()
+        assert all(set(g["question_id"]) == set(split["splits"]["test"])
+                   for _, g in hybrid_questions.groupby(["model", "method"]))
+        pd.testing.assert_frame_equal(
+            hybrid_questions.groupby(["model", "method"])[hybrid_metrics].mean().sort_index(),
+            hybrid_models.set_index(["model", "method"])[hybrid_metrics].sort_index(),
+            check_exact=False, atol=1e-12, rtol=1e-12,
+        )
+        hybrid_val = pd.concat([
+            hybrid_val[["method", *hybrid_metrics]],
+            hybrid_extended[["method", *hybrid_metrics]],
+        ], ignore_index=True)
+        hybrid_val["method"] = hybrid_val["method"].replace({
+            "Weighted Fusion (alpha=0.85)": "chunk_weighted",
+            "RRF (k=100)": "chunk_rrf",
+        })
+        hybrid_val["method"] = hybrid_val["method"].replace(hybrid_labels)
+        table(["Validation · метод", *hybrid_metrics],
+              [[r["method"], *[decimal(r[m]) for m in hybrid_metrics]]
+               for _, r in hybrid_val.iterrows()])
+        hybrid_params = pd.DataFrame([
+            ("Chunk Weighted Fusion", 0.85, None),
+            ("Chunk RRF", None, 100),
+            ("Chunk Weighted RRF", 0.95, 100),
+            ("Page Weighted Fusion", 0.80, None),
+            ("Page Weighted RRF", 0.90, 40),
+        ], columns=["method", "alpha", "k"])
+        display(Markdown("**Параметры, зафиксированные по validation.**"))
+        table(["Метод", "alpha", "k"],
+              [[r.method, "—" if pd.isna(r.alpha) else f"{r.alpha:.2f}",
+                "—" if pd.isna(r.k) else str(int(r.k))]
+               for r in hybrid_params.itertuples(index=False)])
+    """)
+    code(r"""
+        fig, ax = plt.subplots(figsize=(8, 4.5))
+        for name, group in hybrid_grid.groupby("model"):
+            group = group.sort_values("alpha")
+            ax.plot(group["alpha"], group["MRR@10"], marker=".", label=name)
+        ax.set(xlabel="Alpha (BGE weight)", ylabel="MRR@10", title="Chunk Weighted Fusion — validation")
+        ax.legend()
+        ax.grid(alpha=0.25)
+        fig.tight_layout()
+        plt.show()
+        plt.close(fig)
+    """)
+    prose("""
+        ## Hybrid Retrieval · итоговая проверка на test
+
+        Основной метод, выбранный на validation, — Page Weighted Fusion (alpha = 0.80). Остальные варианты оцениваются для сравнительного анализа с теми же зафиксированными параметрами. Стандартное отклонение по трём seed — выборочное (ddof=1); оно не является доверительным интервалом по вопросам.
+    """)
+    code(r"""
+        hybrid_test["method"] = hybrid_test["method"].replace(hybrid_labels)
+        table(["Test · метод", *hybrid_metrics, "Δ MRR, %"],
+              [[r["method"], *[decimal(r[m]) for m in hybrid_metrics],
+                f"{r['MRR improvement (%)']:+.2f}"] for _, r in hybrid_test.iterrows()])
+        hybrid_vt = hybrid_val.merge(hybrid_test, on="method", suffixes=("_val", "_test"))
+        hybrid_vt = hybrid_vt[~hybrid_vt["method"].isin(["BM25", "Frozen BGE"])]
+        fig, ax = plt.subplots(figsize=(9, 4.6))
+        y = np.arange(len(hybrid_vt))
+        ax.barh(y - 0.18, hybrid_vt["MRR@10_val"], height=0.35, label="Validation")
+        ax.barh(y + 0.18, hybrid_vt["MRR@10_test"], height=0.35, label="Test")
+        ax.set_yticks(y, hybrid_vt["method"])
+        ax.invert_yaxis()
+        ax.set(xlabel="MRR@10", title="Hybrid retrieval — validation and test")
+        ax.legend()
+        ax.grid(axis="x", alpha=0.25)
+        fig.tight_layout()
+        plt.show()
+        plt.close(fig)
+        hybrid_std["method"] = hybrid_std["method"].replace(hybrid_labels)
+        table(["Метод", *[f"SD {m}" for m in hybrid_metrics]],
+              [[r["method"], *[decimal(r[m]) for m in hybrid_metrics]]
+               for _, r in hybrid_std.iterrows()])
+    """)
+    code(r"""
+        hybrid_paired = hybrid_questions[hybrid_questions["model"].str.startswith("seed")].pivot(
+            index=["model", "domain", "question_id"], columns="method", values="MRR@10"
+        )
+        hybrid_paired = hybrid_paired[["BGE", "page_weighted", "chunk_weighted_rrf"]]
+        hybrid_domain = hybrid_paired.groupby("domain").mean()
+        hybrid_by_question = hybrid_paired.groupby(["domain", "question_id"]).mean()
+        table(["Домен", "Вопросов", "BGE", "Page Weighted Fusion", "Chunk Weighted RRF"],
+              [[domain, len(hybrid_by_question.loc[domain]), *[decimal(v) for v in row]]
+               for domain, row in hybrid_domain.iterrows()])
+        hybrid_diff = hybrid_by_question["chunk_weighted_rrf"] - hybrid_by_question["BGE"]
+        print("Chunk Weighted RRF vs BGE по вопросам (среднее по seed):")
+        print("Улучшилось:", int((hybrid_diff > 1e-12).sum()),
+              "Без изменений:", int((hybrid_diff.abs() <= 1e-12).sum()),
+              "Ухудшилось:", int((hybrid_diff < -1e-12).sum()))
+    """)
+    prose("""
+        ## Hybrid Retrieval · выводы и ограничения
+
+        - На validation Page Weighted Fusion повысил средний MRR@10 с 0.1989 до 0.2229 (+12.1%). На test улучшение не подтвердилось: 0.3096 → 0.2933 (−5.26%). Следовательно, основная гипотеза для выбранного метода не получила подтверждения на holdout.
+        - Chunk Weighted RRF (alpha = 0.95, k = 100) дал максимальный наблюдаемый test MRR@10: 0.3242 (+4.73%), с приростом на каждом seed. При этом Recall@10 снизился с 0.5267 до 0.5142. Этот результат является сравнительным наблюдением, а не основанием для повторного выбора модели на test; нужна новая независимая выборка для подтверждения.
+        - Обычный Chunk RRF дал максимальный test Recall@10 (0.5943), но уступил по MRR@10. Chunk Weighted Fusion почти сохранил MRR@10 и повысил Recall@5/10. Выбор зависит от того, важнее ли первая релевантная страница или полнота набора кандидатов для последующего reranking.
+        - 53 вопроса, три seed, неполная разметка и общий исторический корпус ограничивают обобщаемость. Разброс по seed не заменяет оценку статистической неопределённости по запросам. Качество генерации RAG не измерялось.
+
+        Воспроизведение гибридного эксперимента из корня проекта с активированным окружением и локальными BGE-весами:
+
+            python -m src.dl_retrieval.hybrid_validation
+            python -m src.dl_retrieval.hybrid_test
+            python -m unittest discover -s tests -p "test_hybrid.py" -v
+
+        Результаты: [validation](reports/checkpoint-3-dl-retrieval/hybrid/validation-comparison.csv), [extended validation](reports/checkpoint-3-dl-retrieval/hybrid/extended-validation-best.csv), [test](reports/checkpoint-3-dl-retrieval/hybrid/test-comparison.csv), [по вопросам](reports/checkpoint-3-dl-retrieval/hybrid/test-per-question.csv). Для сборки отчёта достаточно сохранённых CSV; повторный inference не требуется.
+    """)
+
+    prose(r"""
         ## Воспроизведение
 
         Команды из корня репозитория с проектным Python. Для обучения и нового расчёта выдачи нужны локальные BGE-веса указанной ревизии и CUDA. Сохранённые JSON и рисунок достаточны для сборки ноутбука. Прогоны создают новые файлы и защищают существующие результаты от перезаписи.
