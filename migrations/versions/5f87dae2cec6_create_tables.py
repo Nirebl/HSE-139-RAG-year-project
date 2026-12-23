@@ -1,8 +1,8 @@
 """create tables
 
-Revision ID: 49d98bcda792
+Revision ID: 5f87dae2cec6
 Revises: 
-Create Date: 2026-12-23 22:31:58.098703
+Create Date: 2026-12-23 23:22:24.147339
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '49d98bcda792'
+revision: str = '5f87dae2cec6'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -31,8 +31,8 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('users',
-    sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('username', sa.String(length=50), nullable=False),
+    sa.Column('id', sa.Uuid(), nullable=False),
+    sa.Column('username', sa.String(length=64), nullable=False),
     sa.Column('password_hash', sa.String(), nullable=False),
     sa.Column('role', sa.String(length=20), server_default='USER', nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
@@ -41,7 +41,7 @@ def upgrade() -> None:
     )
     op.create_table('search_history',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('user_id', sa.Integer(), nullable=False),
+    sa.Column('user_id', sa.Uuid(), nullable=False),
     sa.Column('query', sa.String(), nullable=False),
     sa.Column('domain', sa.String(), nullable=False),
     sa.Column('top_k', sa.Integer(), nullable=False),

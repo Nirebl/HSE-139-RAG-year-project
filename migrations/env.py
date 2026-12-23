@@ -2,12 +2,11 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-
+from incident_copilot.infrastructure.database.models import Base
 from alembic import context
 
 import os
 from dotenv import load_dotenv
-from src.incident_copilot.infrastructure.database.models import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
