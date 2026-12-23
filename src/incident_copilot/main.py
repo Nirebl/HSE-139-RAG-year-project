@@ -12,6 +12,7 @@ from incident_copilot.infrastructure.security import (
 from incident_copilot.presentation.auth import router as auth_router
 from incident_copilot.presentation.errors import register_error_handlers
 from incident_copilot.presentation.history import router as history_router
+from incident_copilot.presentation.stats import router as stats_router
 from incident_copilot.presentation.system import router as system_router
 from incident_copilot.runtime import (
     ResourceFactory,
@@ -58,5 +59,6 @@ def create_app(
     app.include_router(auth_router)
     app.include_router(system_router)
     app.include_router(history_router)
+    app.include_router(stats_router)
 
     return app

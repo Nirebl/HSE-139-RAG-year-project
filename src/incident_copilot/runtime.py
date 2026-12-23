@@ -1,12 +1,14 @@
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
-from incident_copilot.infrastructure.database.history import SqlHistoryRepository
-from incident_copilot.infrastructure.database.users import SqlUserRepository
+
 from sqlalchemy import create_engine
 
 from incident_copilot.application.interfaces import SearchStatus, UserRepository
 from incident_copilot.config import Settings
+from incident_copilot.infrastructure.database.history import SqlHistoryRepository
+from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
+from incident_copilot.infrastructure.database.users import SqlUserRepository
 from incident_copilot.infrastructure.dev_store import DevBase, DevUserRepository
 
 
@@ -16,6 +18,7 @@ class Resources:
     database_ready: Callable[[], bool]
     search_status: Callable[[], SearchStatus]
     history: SqlHistoryRepository | None = None
+    metrics: SqlMetricsRepository | None = None
 
 
 type ResourceFactory = Callable[[Settings], AbstractContextManager[Resources]]
@@ -61,6 +64,7 @@ def database_resources(settings: Settings) -> Iterator[Resources]:
             database_ready=users.ready,
             search_status=SearchStatus,
             history=SqlHistoryRepository(engine),
+            metrics=SqlMetricsRepository(engine),
         )
 
     finally:

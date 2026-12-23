@@ -22,6 +22,24 @@ jobs:
 
     timeout-minutes: 15
 
+    env:
+      DATABASE_URL: postgresql+psycopg://incident:incident@127.0.0.1:5432/incident
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: incident
+          POSTGRES_PASSWORD: incident
+          POSTGRES_DB: incident
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U incident"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

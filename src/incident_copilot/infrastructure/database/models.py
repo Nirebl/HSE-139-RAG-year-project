@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKey, String, func
@@ -33,7 +34,7 @@ class SearchHistory(Base):
     pipeline_id: Mapped[str]
     pipeline_version: Mapped[str]
     snapshot_id: Mapped[str]
-    results: Mapped[list[dict]] = mapped_column(JSONB)
+    results: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
