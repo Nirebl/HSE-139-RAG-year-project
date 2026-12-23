@@ -236,3 +236,14 @@ reports/exclusions.json
 
 # Historical generated notebooks are not the submission
 notebooks/legacy_pipeline_report.ipynb
+text.txt
+instructions.md
+
+# Incident Copilot CP4 backend
+.venv/
+.env.*
+!.env.example
+*.py[cod]
+*.sqlite
+*.sqlite3
+model_cache/
