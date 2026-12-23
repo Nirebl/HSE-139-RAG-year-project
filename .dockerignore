@@ -1,0 +1,10 @@
+**
+
+!Dockerfile
+!requirements-api.txt
+!src/
+!src/incident_copilot/
+!src/incident_copilot/**
+
+**/__pycache__/
+**/*.pyc
