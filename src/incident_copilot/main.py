@@ -12,18 +12,29 @@ from incident_copilot.infrastructure.security import (
 from incident_copilot.presentation.auth import router as auth_router
 from incident_copilot.presentation.errors import register_error_handlers
 from incident_copilot.presentation.system import router as system_router
-from incident_copilot.runtime import ResourceFactory, development_resources
+from incident_copilot.runtime import (
+    ResourceFactory,
+    database_resources,
+    development_resources,
+)
 
 
 def create_app(
     settings: Settings | None = None,
-    resource_factory: ResourceFactory = development_resources,
+    resource_factory: ResourceFactory | None = None,
 ) -> FastAPI:
     config = settings if settings is not None else Settings()
 
+    if resource_factory is not None:
+        factory = resource_factory
+    elif config.allow_development_storage:
+        factory = development_resources
+    else:
+        factory = database_resources
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        with resource_factory(config) as resources:
+        with factory(config) as resources:
             app.state.resources = resources
             app.state.settings = config
 

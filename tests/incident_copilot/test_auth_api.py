@@ -306,7 +306,7 @@ def test_development_storage_disabled(settings):
         RuntimeError,
         match="development storage is disabled",
     ):
-        with TestClient(create_app(config)):
+        with TestClient(create_app(config, development_resources)):
             pass
 
 

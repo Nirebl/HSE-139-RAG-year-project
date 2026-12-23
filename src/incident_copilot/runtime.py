@@ -1,7 +1,7 @@
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
-
+from incident_copilot.infrastructure.database.users import SqlUserRepository
 from sqlalchemy import create_engine
 
 from incident_copilot.application.interfaces import SearchStatus, UserRepository
@@ -33,6 +33,26 @@ def development_resources(settings: Settings) -> Iterator[Resources]:
         DevBase.metadata.create_all(engine)
 
         users = DevUserRepository(engine)
+
+        yield Resources(
+            users=users,
+            database_ready=users.ready,
+            search_status=SearchStatus,
+        )
+
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def database_resources(settings: Settings) -> Iterator[Resources]:
+    engine = create_engine(
+        settings.database_url.get_secret_value(),
+        pool_pre_ping=True,
+    )
+
+    try:
+        users = SqlUserRepository(engine)
 
         yield Resources(
             users=users,
