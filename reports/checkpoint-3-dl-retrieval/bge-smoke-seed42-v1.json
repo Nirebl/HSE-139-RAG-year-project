@@ -1,0 +1,286 @@
+{
+  "run_id": "bge-smoke-seed42-v1",
+  "condition": "smoke",
+  "seed": 42,
+  "started_utc": "2026-12-09T06:38:50.692080+00:00",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "src.dl_retrieval.training",
+    "--seed",
+    "42",
+    "--smoke",
+    "--device",
+    "cuda"
+  ],
+  "data": {
+    "revision": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+    "sha256": {
+      "multimodal-documentation-qa/data/blender-corpus.json.gz": "96a84725abbc9a393abeb6884f95352ed17a2b5f408530ac7fcc5944783f982e",
+      "multimodal-documentation-qa/data/matplotlib-corpus.json.gz": "1a6a9cb060eb7135b27f133d1f3270f1fecaff482ffff5c9e554bcb313e16bea",
+      "multimodal-documentation-qa/data/qgis-corpus.json.gz": "782e2ed8b9c2c39d5465c7edc6738b0ec82832c0340216e5ab8b0c04ae75f996",
+      "multimodal-documentation-qa/data/questions.jsonl": "0dea68fff10e75a80ee7f01a1032cfc9c5daf3c7fcafa0aff4403741f8569b84"
+    }
+  },
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "source_sha256_lf": {
+    "src/dl_retrieval/baselines.py": "bc919f3509e9e3cf0a0516edbece5032700438641528a4c885c84c77ed5e4bfd",
+    "src/dl_retrieval/bge.py": "e2f4e82ae082fecd707abb8da415feee967a41e093e7a55e2ecd42736c2bcd27",
+    "src/dl_retrieval/data.py": "c08ffce699661f3310faf640f0ec4d7c98e6f298aeb28b850be031091be4e935",
+    "src/dl_retrieval/evaluation.py": "4b21c661799a48d99e3b131c4693affbf1db8d962c442019aadb58c33997a04b",
+    "src/dl_retrieval/metrics.py": "2c28d011ba981e883260527c205e025a6950d661662ca9882b7e3d5e4ba018fd",
+    "src/dl_retrieval/training.py": "352b9a3fc08d904f5b959cabf6978fbcddfbeb36055d2bd603b7cf3d3f84c7fa"
+  },
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": [
+      "Hit@5",
+      "Recall@5",
+      "Recall@10"
+    ],
+    "status": "provisional"
+  },
+  "training": {
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "epochs": 3,
+    "batch_size": 16,
+    "smoke_steps": 2,
+    "temperature": 0.05,
+    "optimizer": {
+      "learning_rate": 2e-05,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0
+    },
+    "cuda_precision": "bfloat16",
+    "actual_steps": 2,
+    "log": [
+      {
+        "step": 1,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 3,
+        "loss": 2.4884161949157715,
+        "grad_norm_before_clipping": 7.29986047744751
+      },
+      {
+        "step": 2,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 1,
+        "loss": 2.029315710067749,
+        "grad_norm_before_clipping": 7.391329288482666
+      }
+    ]
+  },
+  "bge": {
+    "model_id": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "local_directory": "models/bge-small-en-v1.5",
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "max_length": 512,
+    "batch_size": 64,
+    "sha256": {
+      "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+      "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  },
+  "positive_token_pattern": "(?u)\\b\\w+\\b",
+  "positive_algorithm": "max_tfidf_cosine_per_labeled_page_then_chunk_id",
+  "available_train_pairs": 335,
+  "used_positive_pairs": [
+    {
+      "question_id": "blender:323642",
+      "page_id": "blender:animation/constraints/interface/common",
+      "chunk_id": "blender:animation/constraints/interface/common#5"
+    },
+    {
+      "question_id": "blender:245645",
+      "page_id": "blender:modeling/geometry_nodes/instances/realize_instances",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/realize_instances#1"
+    },
+    {
+      "question_id": "blender:266539",
+      "page_id": "blender:modeling/meshes/properties/object_data",
+      "chunk_id": "blender:modeling/meshes/properties/object_data#3"
+    },
+    {
+      "question_id": "blender:245748",
+      "page_id": "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh#0"
+    },
+    {
+      "question_id": "blender:273541",
+      "page_id": "blender:modeling/geometry_nodes/utilities/vector/vector_math",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/vector/vector_math#4"
+    },
+    {
+      "question_id": "blender:328237",
+      "page_id": "blender:modeling/geometry_nodes/inspection",
+      "chunk_id": "blender:modeling/geometry_nodes/inspection#8"
+    },
+    {
+      "question_id": "blender:290764",
+      "page_id": "blender:modeling/geometry_nodes/geometry/operations/merge_by_distance",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/operations/merge_by_distance#2"
+    },
+    {
+      "question_id": "blender:227702",
+      "page_id": "blender:editors/spreadsheet",
+      "chunk_id": "blender:editors/spreadsheet#8"
+    },
+    {
+      "question_id": "blender:297988",
+      "page_id": "blender:modeling/geometry_nodes/material/set_material",
+      "chunk_id": "blender:modeling/geometry_nodes/material/set_material#0"
+    },
+    {
+      "question_id": "blender:256600",
+      "page_id": "blender:modeling/geometry_nodes/geometry/join_geometry",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/join_geometry#5"
+    },
+    {
+      "question_id": "blender:279255",
+      "page_id": "blender:animation/drivers/workflow_examples",
+      "chunk_id": "blender:animation/drivers/workflow_examples#1"
+    },
+    {
+      "question_id": "blender:304841",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/offset_corner_in_face",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/offset_corner_in_face#2"
+    },
+    {
+      "question_id": "blender:336025",
+      "page_id": "blender:modeling/geometry_nodes/geometry/operations/bake",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/operations/bake#3"
+    },
+    {
+      "question_id": "blender:264657",
+      "page_id": "blender:modeling/geometry_nodes/instances/instance_on_points",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/instance_on_points#0"
+    },
+    {
+      "question_id": "blender:245691",
+      "page_id": "blender:modeling/geometry_nodes/attribute/capture_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/capture_attribute#0"
+    },
+    {
+      "question_id": "blender:296738",
+      "page_id": "blender:modeling/geometry_nodes/input/scene/object_info",
+      "chunk_id": "blender:modeling/geometry_nodes/input/scene/object_info#1"
+    },
+    {
+      "question_id": "stackoverflow:77060130",
+      "page_id": "matplotlib:users/explain/axes/constrainedlayout_guide",
+      "chunk_id": "matplotlib:users/explain/axes/constrainedlayout_guide#15"
+    },
+    {
+      "question_id": "stackoverflow:79626184",
+      "page_id": "matplotlib:api/ticker_api",
+      "chunk_id": "matplotlib:api/ticker_api#30"
+    },
+    {
+      "question_id": "stackoverflow:72852858",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.annotate",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.annotate#2"
+    },
+    {
+      "question_id": "stackoverflow:66154591",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar#9"
+    },
+    {
+      "question_id": "stackoverflow:72648532",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.matshow",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.matshow#0"
+    },
+    {
+      "question_id": "stackoverflow:70088437",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.yscale",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.yscale#0"
+    },
+    {
+      "question_id": "stackoverflow:78531672",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.PathPatch",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.PathPatch#0"
+    },
+    {
+      "question_id": "stackoverflow:66404269",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar#8"
+    },
+    {
+      "question_id": "stackoverflow:69406659",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Arc",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Arc#8"
+    },
+    {
+      "question_id": "stackoverflow:71940866",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist#1"
+    },
+    {
+      "question_id": "stackoverflow:66137370",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust#1"
+    },
+    {
+      "question_id": "stackoverflow:67481900",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.lines.Line2D#22"
+    },
+    {
+      "question_id": "stackoverflow:77409470",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.axis",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.axis#1"
+    },
+    {
+      "question_id": "stackoverflow:71272988",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.errorbar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.errorbar#1"
+    },
+    {
+      "question_id": "stackoverflow:71817949",
+      "page_id": "matplotlib:users/explain/artists/transforms_tutorial",
+      "chunk_id": "matplotlib:users/explain/artists/transforms_tutorial#16"
+    },
+    {
+      "question_id": "stackoverflow:68596165",
+      "page_id": "matplotlib:api/table_api",
+      "chunk_id": "matplotlib:api/table_api#0"
+    }
+  ],
+  "train_seconds": 0.716,
+  "peak_vram_bytes_reserved": 3185573888,
+  "checkpoint": {
+    "directory": "models/checkpoint-3-dl-retrieval/bge-smoke-seed42-v1",
+    "weights_sha256": "d54e221116cd3e2fc6a8f7b4559d9ba0ee64e5c8c4bb1e4d170bf51e7a7df16d",
+    "verified_parameter": "embeddings.word_embeddings.weight"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "cuda": "13.4",
+    "packages": {
+      "torch": "2.15.0+cu134",
+      "transformers": "5.22.2",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.4"
+    },
+    "deterministic_algorithms": false
+  },
+  "validation": null
+}

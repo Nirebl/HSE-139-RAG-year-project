@@ -1,0 +1,36 @@
+{
+  "split": "test",
+  "primary_method": "page_weighted",
+  "primary_metric": "MRR@10",
+  "configurations": {
+    "chunk_weighted": {
+      "alpha": 0.85
+    },
+    "chunk_rrf": {
+      "k": 100
+    },
+    "chunk_weighted_rrf": {
+      "alpha": 0.95,
+      "k": 100
+    },
+    "page_weighted": {
+      "alpha": 0.8
+    },
+    "page_weighted_rrf": {
+      "alpha": 0.9,
+      "k": 40
+    }
+  },
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "models": {
+    "frozen": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+    "seed42": "4911cb04c5c9768e85090afe30cdf39d38956159ceff14b12e533bf821a28e5c",
+    "seed123": "f6ffcad4281b644e667ecabafd551731e3dfe8f81d7d37fe3cdb555228070d6a",
+    "seed2026": "08cf1f09b7b681f96448d9b3ee49a104f229d2bea46a5494ae53ec0b57f0fe67"
+  },
+  "validation_sha256": {
+    "validation-mean.csv": "6ad79acc3e56759cf39eb7bf47e2b1399e95684689ccd15ed56d3e6f17cef392",
+    "rrf-validation-mean.csv": "76a38d8e1970e18d8f88a87f2cf9a7604041dcf34dc38ebe4ca520bcc3ba6701",
+    "extended-validation-best.csv": "3bb40b98fef39c3db30ba116a92886ab735781e6e0169781bc9ae6ae1e0c12a6"
+  }
+}

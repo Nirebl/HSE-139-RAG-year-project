@@ -1,0 +1,6 @@
+method,never_passed,mixed,always_passed
+no_retrieval,37,8,5
+bm25,33,12,5
+bge,33,11,6
+hybrid,35,9,6
+oracle,28,13,9

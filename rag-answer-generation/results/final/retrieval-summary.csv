@@ -1,0 +1,4 @@
+method,questions,hits_at_5,hit_at_5,mrr_at_10,target_in_packed,oracle_page_in_top5,oracle_page_in_packed,oracle_chunk_overlap,oracle_chunk_id_coverage,context_tokens_mean
+bm25,50,7,0.14,0.1025,7,13,13,10,0.11585714285714285,3509.48
+bge,50,19,0.38,0.23493650793650794,19,25,25,23,0.29687301587301584,3600.76
+hybrid,50,20,0.4,0.2213015873015873,20,25,25,21,0.26806349206349206,3666.64

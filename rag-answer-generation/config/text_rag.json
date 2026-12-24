@@ -1,0 +1,36 @@
+{
+  "generator": {
+    "model_id": "mlx-community/Qwen3-8B-4bit",
+    "revision": "545dc4251c05440727734bcd94334791f6ab0192",
+    "directory": "models/Qwen3-8B-4bit",
+    "enable_thinking": false,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20,
+    "max_tokens": 640,
+    "seed": 42
+  },
+  "retrieval": {
+    "checkpoint": null,
+    "device": "mps",
+    "batch_size": 16,
+    "hybrid_alpha": 0.8,
+    "top_pages": 5
+  },
+  "context": {
+    "max_tokens": 4096,
+    "question_max_tokens": 2048,
+    "chunks_per_page": 2,
+    "neighbors": 1
+  },
+  "experiment": {
+    "split": "validation",
+    "methods": [
+      "no_retrieval",
+      "bm25",
+      "bge",
+      "hybrid"
+    ],
+    "output": "runs/validation-8b"
+  }
+}

@@ -1,0 +1,3767 @@
+{
+  "run_id": "bge-full-seed2026-v1",
+  "condition": "full",
+  "seed": 2026,
+  "started_utc": "2026-12-09T06:43:56.572826+00:00",
+  "command": [
+    "python",
+    "-B",
+    "-m",
+    "src.dl_retrieval.training",
+    "--seed",
+    "2026",
+    "--device",
+    "cuda",
+    "--allow-provisional-metric"
+  ],
+  "data": {
+    "revision": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+    "sha256": {
+      "multimodal-documentation-qa/data/blender-corpus.json.gz": "96a84725abbc9a393abeb6884f95352ed17a2b5f408530ac7fcc5944783f982e",
+      "multimodal-documentation-qa/data/matplotlib-corpus.json.gz": "1a6a9cb060eb7135b27f133d1f3270f1fecaff482ffff5c9e554bcb313e16bea",
+      "multimodal-documentation-qa/data/qgis-corpus.json.gz": "782e2ed8b9c2c39d5465c7edc6738b0ec82832c0340216e5ab8b0c04ae75f996",
+      "multimodal-documentation-qa/data/questions.jsonl": "0dea68fff10e75a80ee7f01a1032cfc9c5daf3c7fcafa0aff4403741f8569b84"
+    }
+  },
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "source_sha256_lf": {
+    "src/dl_retrieval/baselines.py": "bc919f3509e9e3cf0a0516edbece5032700438641528a4c885c84c77ed5e4bfd",
+    "src/dl_retrieval/bge.py": "e2f4e82ae082fecd707abb8da415feee967a41e093e7a55e2ecd42736c2bcd27",
+    "src/dl_retrieval/data.py": "c08ffce699661f3310faf640f0ec4d7c98e6f298aeb28b850be031091be4e935",
+    "src/dl_retrieval/evaluation.py": "4b21c661799a48d99e3b131c4693affbf1db8d962c442019aadb58c33997a04b",
+    "src/dl_retrieval/metrics.py": "2c28d011ba981e883260527c205e025a6950d661662ca9882b7e3d5e4ba018fd",
+    "src/dl_retrieval/training.py": "1f9e09b241a7311475657e2086981e0b669367b6b9fae2e1668a24eb7b01537a"
+  },
+  "metric_selection": {
+    "primary": "MRR@10",
+    "secondary": [
+      "Hit@5",
+      "Recall@5",
+      "Recall@10"
+    ],
+    "status": "provisional"
+  },
+  "allow_provisional_metric": true,
+  "training": {
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "epochs": 3,
+    "batch_size": 16,
+    "smoke_steps": 2,
+    "temperature": 0.05,
+    "optimizer": {
+      "learning_rate": 2e-05,
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0
+    },
+    "cuda_precision": "bfloat16",
+    "actual_steps": 66,
+    "log": [
+      {
+        "step": 1,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 2.012873649597168,
+        "grad_norm_before_clipping": 7.255255222320557
+      },
+      {
+        "step": 2,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 9,
+        "loss": 2.259319305419922,
+        "grad_norm_before_clipping": 7.236746788024902
+      },
+      {
+        "step": 3,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 22,
+        "loss": 2.3513121604919434,
+        "grad_norm_before_clipping": 8.074749946594238
+      },
+      {
+        "step": 4,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 3,
+        "loss": 1.9638123512268066,
+        "grad_norm_before_clipping": 7.8148298263549805
+      },
+      {
+        "step": 5,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 6,
+        "loss": 1.7940568923950195,
+        "grad_norm_before_clipping": 7.8475141525268555
+      },
+      {
+        "step": 6,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.7261812686920166,
+        "grad_norm_before_clipping": 8.026426315307617
+      },
+      {
+        "step": 7,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 7,
+        "masked_off_diagonal": 0,
+        "loss": 1.1620993614196777,
+        "grad_norm_before_clipping": 9.70411491394043
+      },
+      {
+        "step": 8,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 17,
+        "loss": 2.674971580505371,
+        "grad_norm_before_clipping": 8.473584175109863
+      },
+      {
+        "step": 9,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 9,
+        "loss": 2.346355676651001,
+        "grad_norm_before_clipping": 9.185763359069824
+      },
+      {
+        "step": 10,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 3,
+        "loss": 1.7624714374542236,
+        "grad_norm_before_clipping": 7.936738014221191
+      },
+      {
+        "step": 11,
+        "epoch": 1,
+        "domain": "qgis",
+        "pairs": 16,
+        "masked_off_diagonal": 57,
+        "loss": 2.1086807250976562,
+        "grad_norm_before_clipping": 7.701764106750488
+      },
+      {
+        "step": 12,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 13,
+        "loss": 2.0571577548980713,
+        "grad_norm_before_clipping": 7.981379508972168
+      },
+      {
+        "step": 13,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 2.1276180744171143,
+        "grad_norm_before_clipping": 8.549371719360352
+      },
+      {
+        "step": 14,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 0,
+        "loss": 2.1213200092315674,
+        "grad_norm_before_clipping": 8.613296508789062
+      },
+      {
+        "step": 15,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.1045103073120117,
+        "grad_norm_before_clipping": 7.218257427215576
+      },
+      {
+        "step": 16,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 0,
+        "loss": 2.024282455444336,
+        "grad_norm_before_clipping": 8.359793663024902
+      },
+      {
+        "step": 17,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 9,
+        "loss": 2.472738027572632,
+        "grad_norm_before_clipping": 9.149137496948242
+      },
+      {
+        "step": 18,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 5,
+        "loss": 1.5058268308639526,
+        "grad_norm_before_clipping": 8.69408893585205
+      },
+      {
+        "step": 19,
+        "epoch": 1,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.5517005920410156,
+        "grad_norm_before_clipping": 8.538453102111816
+      },
+      {
+        "step": 20,
+        "epoch": 1,
+        "domain": "qgis",
+        "pairs": 15,
+        "masked_off_diagonal": 12,
+        "loss": 1.9927653074264526,
+        "grad_norm_before_clipping": 9.00715160369873
+      },
+      {
+        "step": 21,
+        "epoch": 1,
+        "domain": "blender",
+        "pairs": 9,
+        "masked_off_diagonal": 4,
+        "loss": 1.7594952583312988,
+        "grad_norm_before_clipping": 11.625996589660645
+      },
+      {
+        "step": 22,
+        "epoch": 1,
+        "domain": "qgis",
+        "pairs": 16,
+        "masked_off_diagonal": 57,
+        "loss": 2.0718612670898438,
+        "grad_norm_before_clipping": 8.733564376831055
+      },
+      {
+        "step": 23,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 7,
+        "loss": 1.7488749027252197,
+        "grad_norm_before_clipping": 8.592667579650879
+      },
+      {
+        "step": 24,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 9,
+        "masked_off_diagonal": 14,
+        "loss": 1.1416265964508057,
+        "grad_norm_before_clipping": 10.094242095947266
+      },
+      {
+        "step": 25,
+        "epoch": 2,
+        "domain": "qgis",
+        "pairs": 16,
+        "masked_off_diagonal": 42,
+        "loss": 1.8840832710266113,
+        "grad_norm_before_clipping": 8.974143028259277
+      },
+      {
+        "step": 26,
+        "epoch": 2,
+        "domain": "qgis",
+        "pairs": 16,
+        "masked_off_diagonal": 64,
+        "loss": 1.8821521997451782,
+        "grad_norm_before_clipping": 8.32340145111084
+      },
+      {
+        "step": 27,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 13,
+        "loss": 2.3307905197143555,
+        "grad_norm_before_clipping": 9.23654842376709
+      },
+      {
+        "step": 28,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 10,
+        "loss": 2.1035542488098145,
+        "grad_norm_before_clipping": 8.830859184265137
+      },
+      {
+        "step": 29,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 19,
+        "loss": 1.6306538581848145,
+        "grad_norm_before_clipping": 8.817875862121582
+      },
+      {
+        "step": 30,
+        "epoch": 2,
+        "domain": "qgis",
+        "pairs": 15,
+        "masked_off_diagonal": 25,
+        "loss": 1.7205610275268555,
+        "grad_norm_before_clipping": 9.210718154907227
+      },
+      {
+        "step": 31,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.1699373722076416,
+        "grad_norm_before_clipping": 8.408585548400879
+      },
+      {
+        "step": 32,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 0,
+        "loss": 0.9440590143203735,
+        "grad_norm_before_clipping": 6.765793800354004
+      },
+      {
+        "step": 33,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 7,
+        "masked_off_diagonal": 0,
+        "loss": 0.7160632610321045,
+        "grad_norm_before_clipping": 9.689417839050293
+      },
+      {
+        "step": 34,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 3,
+        "loss": 1.0073766708374023,
+        "grad_norm_before_clipping": 7.5835065841674805
+      },
+      {
+        "step": 35,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 4,
+        "loss": 1.0460715293884277,
+        "grad_norm_before_clipping": 8.082558631896973
+      },
+      {
+        "step": 36,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.6487104892730713,
+        "grad_norm_before_clipping": 9.90455436706543
+      },
+      {
+        "step": 37,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 6,
+        "loss": 1.0699620246887207,
+        "grad_norm_before_clipping": 7.739357948303223
+      },
+      {
+        "step": 38,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 6,
+        "loss": 1.3084381818771362,
+        "grad_norm_before_clipping": 9.322339057922363
+      },
+      {
+        "step": 39,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.053957223892212,
+        "grad_norm_before_clipping": 8.234299659729004
+      },
+      {
+        "step": 40,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.6529422998428345,
+        "grad_norm_before_clipping": 10.293386459350586
+      },
+      {
+        "step": 41,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 8,
+        "loss": 1.9548203945159912,
+        "grad_norm_before_clipping": 9.73436450958252
+      },
+      {
+        "step": 42,
+        "epoch": 2,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 3,
+        "loss": 2.2246789932250977,
+        "grad_norm_before_clipping": 11.25736141204834
+      },
+      {
+        "step": 43,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 2,
+        "loss": 1.6011650562286377,
+        "grad_norm_before_clipping": 10.205764770507812
+      },
+      {
+        "step": 44,
+        "epoch": 2,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 4,
+        "loss": 1.4502785205841064,
+        "grad_norm_before_clipping": 9.722795486450195
+      },
+      {
+        "step": 45,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 5,
+        "loss": 1.650407314300537,
+        "grad_norm_before_clipping": 11.131197929382324
+      },
+      {
+        "step": 46,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 7,
+        "masked_off_diagonal": 0,
+        "loss": 0.7384927272796631,
+        "grad_norm_before_clipping": 12.288702011108398
+      },
+      {
+        "step": 47,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 4,
+        "loss": 1.212111234664917,
+        "grad_norm_before_clipping": 9.969050407409668
+      },
+      {
+        "step": 48,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 4,
+        "loss": 0.8742780685424805,
+        "grad_norm_before_clipping": 8.138318061828613
+      },
+      {
+        "step": 49,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 4,
+        "loss": 0.9314747452735901,
+        "grad_norm_before_clipping": 8.624593734741211
+      },
+      {
+        "step": 50,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 14,
+        "loss": 1.4901412725448608,
+        "grad_norm_before_clipping": 8.864250183105469
+      },
+      {
+        "step": 51,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 0,
+        "loss": 1.0588958263397217,
+        "grad_norm_before_clipping": 8.31490707397461
+      },
+      {
+        "step": 52,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 7,
+        "loss": 1.486506462097168,
+        "grad_norm_before_clipping": 10.321703910827637
+      },
+      {
+        "step": 53,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 10,
+        "loss": 1.5279138088226318,
+        "grad_norm_before_clipping": 8.960803031921387
+      },
+      {
+        "step": 54,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 12,
+        "loss": 2.2814972400665283,
+        "grad_norm_before_clipping": 10.822091102600098
+      },
+      {
+        "step": 55,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 25,
+        "loss": 1.5483052730560303,
+        "grad_norm_before_clipping": 8.819804191589355
+      },
+      {
+        "step": 56,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 4,
+        "loss": 1.3505836725234985,
+        "grad_norm_before_clipping": 10.013218879699707
+      },
+      {
+        "step": 57,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 1,
+        "loss": 1.382760763168335,
+        "grad_norm_before_clipping": 9.576128005981445
+      },
+      {
+        "step": 58,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 20,
+        "loss": 1.5219085216522217,
+        "grad_norm_before_clipping": 9.822267532348633
+      },
+      {
+        "step": 59,
+        "epoch": 3,
+        "domain": "qgis",
+        "pairs": 15,
+        "masked_off_diagonal": 31,
+        "loss": 1.2271596193313599,
+        "grad_norm_before_clipping": 9.655119895935059
+      },
+      {
+        "step": 60,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 3,
+        "loss": 0.7498430013656616,
+        "grad_norm_before_clipping": 7.171900749206543
+      },
+      {
+        "step": 61,
+        "epoch": 3,
+        "domain": "qgis",
+        "pairs": 16,
+        "masked_off_diagonal": 57,
+        "loss": 1.8111364841461182,
+        "grad_norm_before_clipping": 10.2028226852417
+      },
+      {
+        "step": 62,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 0,
+        "loss": 0.8262047171592712,
+        "grad_norm_before_clipping": 7.855142593383789
+      },
+      {
+        "step": 63,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 9,
+        "masked_off_diagonal": 3,
+        "loss": 0.9730488061904907,
+        "grad_norm_before_clipping": 11.275544166564941
+      },
+      {
+        "step": 64,
+        "epoch": 3,
+        "domain": "blender",
+        "pairs": 16,
+        "masked_off_diagonal": 1,
+        "loss": 1.469144344329834,
+        "grad_norm_before_clipping": 9.618948936462402
+      },
+      {
+        "step": 65,
+        "epoch": 3,
+        "domain": "qgis",
+        "pairs": 16,
+        "masked_off_diagonal": 50,
+        "loss": 1.5801546573638916,
+        "grad_norm_before_clipping": 9.921409606933594
+      },
+      {
+        "step": 66,
+        "epoch": 3,
+        "domain": "matplotlib",
+        "pairs": 16,
+        "masked_off_diagonal": 1,
+        "loss": 1.1850426197052002,
+        "grad_norm_before_clipping": 9.756436347961426
+      }
+    ]
+  },
+  "bge": {
+    "model_id": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "local_directory": "models/bge-small-en-v1.5",
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "max_length": 512,
+    "batch_size": 64,
+    "sha256": {
+      "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+      "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  },
+  "positive_token_pattern": "(?u)\\b\\w+\\b",
+  "positive_algorithm": "max_tfidf_cosine_per_labeled_page_then_chunk_id",
+  "available_train_pairs": 335,
+  "used_positive_pairs": [
+    {
+      "question_id": "stackoverflow:79292084",
+      "page_id": "matplotlib:users/explain/figure/writing_a_backend_pyplot_interface",
+      "chunk_id": "matplotlib:users/explain/figure/writing_a_backend_pyplot_interface#2"
+    },
+    {
+      "question_id": "stackoverflow:79496136",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.axvline",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.axvline#0"
+    },
+    {
+      "question_id": "stackoverflow:72684944",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplot_mosaic",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplot_mosaic#4"
+    },
+    {
+      "question_id": "stackoverflow:72769959",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar#0"
+    },
+    {
+      "question_id": "stackoverflow:66807585",
+      "page_id": "matplotlib:api/dates_api",
+      "chunk_id": "matplotlib:api/dates_api#42"
+    },
+    {
+      "question_id": "stackoverflow:68693422",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.annotate",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.annotate#8"
+    },
+    {
+      "question_id": "stackoverflow:67481900",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.boxplot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.boxplot#9"
+    },
+    {
+      "question_id": "stackoverflow:70948998",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar#0"
+    },
+    {
+      "question_id": "stackoverflow:77824830",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Wedge",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Wedge#0"
+    },
+    {
+      "question_id": "stackoverflow:69745083",
+      "page_id": "matplotlib:gallery/shapes_and_collections/hatch_demo",
+      "chunk_id": "matplotlib:gallery/shapes_and_collections/hatch_demo#1"
+    },
+    {
+      "question_id": "stackoverflow:69294316",
+      "page_id": "matplotlib:gallery/images_contours_and_fields/contour_demo",
+      "chunk_id": "matplotlib:gallery/images_contours_and_fields/contour_demo#1"
+    },
+    {
+      "question_id": "stackoverflow:76617316",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.figure",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.figure#8"
+    },
+    {
+      "question_id": "stackoverflow:69897460",
+      "page_id": "matplotlib:gallery/style_sheets/style_sheets_reference",
+      "chunk_id": "matplotlib:gallery/style_sheets/style_sheets_reference#3"
+    },
+    {
+      "question_id": "stackoverflow:69406659",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Arc",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Arc#8"
+    },
+    {
+      "question_id": "stackoverflow:74608230",
+      "page_id": "matplotlib:tutorials/artists",
+      "chunk_id": "matplotlib:tutorials/artists#3"
+    },
+    {
+      "question_id": "stackoverflow:73635643",
+      "page_id": "matplotlib:gallery/lines_bars_and_markers/marker_reference",
+      "chunk_id": "matplotlib:gallery/lines_bars_and_markers/marker_reference#16"
+    },
+    {
+      "question_id": "blender:245691",
+      "page_id": "blender:modeling/geometry_nodes/attribute/capture_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/capture_attribute#0"
+    },
+    {
+      "question_id": "blender:228741",
+      "page_id": "blender:modeling/geometry_nodes/geometry/join_geometry",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/join_geometry#2"
+    },
+    {
+      "question_id": "blender:247362",
+      "page_id": "blender:modeling/geometry_nodes/fields",
+      "chunk_id": "blender:modeling/geometry_nodes/fields#3"
+    },
+    {
+      "question_id": "blender:328166",
+      "page_id": "blender:modeling/geometry_nodes/inspection",
+      "chunk_id": "blender:modeling/geometry_nodes/inspection#6"
+    },
+    {
+      "question_id": "blender:284236",
+      "page_id": "blender:modeling/geometry_nodes/point/distribute_points_on_faces",
+      "chunk_id": "blender:modeling/geometry_nodes/point/distribute_points_on_faces#0"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/curve/primitives/curve_line",
+      "chunk_id": "blender:modeling/geometry_nodes/curve/primitives/curve_line#1"
+    },
+    {
+      "question_id": "blender:318424",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#13"
+    },
+    {
+      "question_id": "blender:315616",
+      "page_id": "blender:modeling/geometry_nodes/attribute/capture_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/capture_attribute#0"
+    },
+    {
+      "question_id": "blender:329096",
+      "page_id": "blender:editors/3dview/display/overlays",
+      "chunk_id": "blender:editors/3dview/display/overlays#14"
+    },
+    {
+      "question_id": "blender:311676",
+      "page_id": "blender:modeling/geometry_nodes/attribute/attribute_statistic",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/attribute_statistic#1"
+    },
+    {
+      "question_id": "blender:320759",
+      "page_id": "blender:modeling/geometry_nodes/utilities/random_value",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/random_value#2"
+    },
+    {
+      "question_id": "blender:256600",
+      "page_id": "blender:modeling/geometry_nodes/geometry/join_geometry",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/join_geometry#5"
+    },
+    {
+      "question_id": "blender:273541",
+      "page_id": "blender:modeling/geometry_nodes/utilities/math/math",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/math/math#5"
+    },
+    {
+      "question_id": "blender:304841",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/offset_corner_in_face",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/offset_corner_in_face#2"
+    },
+    {
+      "question_id": "blender:297988",
+      "page_id": "blender:modeling/geometry_nodes/material/set_material",
+      "chunk_id": "blender:modeling/geometry_nodes/material/set_material#0"
+    },
+    {
+      "question_id": "blender:279255",
+      "page_id": "blender:animation/drivers/workflow_examples",
+      "chunk_id": "blender:animation/drivers/workflow_examples#1"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:editors/texture_node/types/converter/math",
+      "chunk_id": "blender:editors/texture_node/types/converter/math#2"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/utilities/field/evaluate_on_domain",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/field/evaluate_on_domain#0"
+    },
+    {
+      "question_id": "blender:304841",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/edges_of_corner",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/edges_of_corner#3"
+    },
+    {
+      "question_id": "blender:273541",
+      "page_id": "blender:modeling/geometry_nodes/utilities/vector/vector_math",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/vector/vector_math#4"
+    },
+    {
+      "question_id": "blender:256600",
+      "page_id": "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh#0"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/geometry/write/set_position",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/write/set_position#1"
+    },
+    {
+      "question_id": "blender:262404",
+      "page_id": "blender:interface/window_system/introduction",
+      "chunk_id": "blender:interface/window_system/introduction#0"
+    },
+    {
+      "question_id": "blender:297988",
+      "page_id": "blender:modeling/geometry_nodes/point/distribute_points_on_faces",
+      "chunk_id": "blender:modeling/geometry_nodes/point/distribute_points_on_faces#0"
+    },
+    {
+      "question_id": "blender:264657",
+      "page_id": "blender:modeling/geometry_nodes/instances/instance_on_points",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/instance_on_points#0"
+    },
+    {
+      "question_id": "blender:259752",
+      "page_id": "blender:modeling/geometry_nodes/instances/instance_on_points",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/instance_on_points#0"
+    },
+    {
+      "question_id": "blender:290764",
+      "page_id": "blender:modeling/meshes/editing/mesh/cleanup",
+      "chunk_id": "blender:modeling/meshes/editing/mesh/cleanup#10"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/geometry/sample/raycast",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/sample/raycast#2"
+    },
+    {
+      "question_id": "blender:328546",
+      "page_id": "blender:render/shader_nodes/input/texture_coordinate",
+      "chunk_id": "blender:render/shader_nodes/input/texture_coordinate#4"
+    },
+    {
+      "question_id": "blender:235828",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#1"
+    },
+    {
+      "question_id": "blender:336025",
+      "page_id": "blender:modeling/geometry_nodes/geometry/operations/bake",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/operations/bake#3"
+    },
+    {
+      "question_id": "blender:296738",
+      "page_id": "blender:modeling/geometry_nodes/input/scene/self_object",
+      "chunk_id": "blender:modeling/geometry_nodes/input/scene/self_object#0"
+    },
+    {
+      "question_id": "stackoverflow:76830702",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.get_children",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.get_children#0"
+    },
+    {
+      "question_id": "stackoverflow:72953392",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_title",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_title#1"
+    },
+    {
+      "question_id": "stackoverflow:78327682",
+      "page_id": "matplotlib:gallery/misc/zorder_demo",
+      "chunk_id": "matplotlib:gallery/misc/zorder_demo#4"
+    },
+    {
+      "question_id": "stackoverflow:71940866",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist#1"
+    },
+    {
+      "question_id": "stackoverflow:66483409",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots#5"
+    },
+    {
+      "question_id": "stackoverflow:69399603",
+      "page_id": "matplotlib:gallery/text_labels_and_annotations/date",
+      "chunk_id": "matplotlib:gallery/text_labels_and_annotations/date#3"
+    },
+    {
+      "question_id": "stackoverflow:70063350",
+      "page_id": "matplotlib:users/explain/quick_start",
+      "chunk_id": "matplotlib:users/explain/quick_start#41"
+    },
+    {
+      "question_id": "stackoverflow:72710857",
+      "page_id": "matplotlib:api/backend_bases_api",
+      "chunk_id": "matplotlib:api/backend_bases_api#21"
+    },
+    {
+      "question_id": "stackoverflow:67605719",
+      "page_id": "matplotlib:users/explain/colors/colormaps",
+      "chunk_id": "matplotlib:users/explain/colors/colormaps#6"
+    },
+    {
+      "question_id": "stackoverflow:71653179",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.scatter",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.scatter#1"
+    },
+    {
+      "question_id": "stackoverflow:77060130",
+      "page_id": "matplotlib:users/explain/axes/legend_guide",
+      "chunk_id": "matplotlib:users/explain/axes/legend_guide#11"
+    },
+    {
+      "question_id": "stackoverflow:71082435",
+      "page_id": "matplotlib:api/dates_api",
+      "chunk_id": "matplotlib:api/dates_api#2"
+    },
+    {
+      "question_id": "stackoverflow:79053654",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots#7"
+    },
+    {
+      "question_id": "stackoverflow:69715554",
+      "page_id": "matplotlib:users/explain/figure/interactive_guide",
+      "chunk_id": "matplotlib:users/explain/figure/interactive_guide#3"
+    },
+    {
+      "question_id": "stackoverflow:77391664",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Ellipse",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Ellipse#2"
+    },
+    {
+      "question_id": "stackoverflow:69897460",
+      "page_id": "matplotlib:users/prev_whats_new/whats_new_2.2",
+      "chunk_id": "matplotlib:users/prev_whats_new/whats_new_2.2#9"
+    },
+    {
+      "question_id": "stackoverflow:68698587",
+      "page_id": "matplotlib:api/widgets_api",
+      "chunk_id": "matplotlib:api/widgets_api#42"
+    },
+    {
+      "question_id": "stackoverflow:66943917",
+      "page_id": "matplotlib:api/animation_api",
+      "chunk_id": "matplotlib:api/animation_api#5"
+    },
+    {
+      "question_id": "stackoverflow:74251283",
+      "page_id": "matplotlib:api/style_api",
+      "chunk_id": "matplotlib:api/style_api#1"
+    },
+    {
+      "question_id": "stackoverflow:77060130",
+      "page_id": "matplotlib:users/explain/axes/constrainedlayout_guide",
+      "chunk_id": "matplotlib:users/explain/axes/constrainedlayout_guide#15"
+    },
+    {
+      "question_id": "stackoverflow:65545428",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.imshow",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.imshow#2"
+    },
+    {
+      "question_id": "stackoverflow:67103212",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpecBase",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpecBase#0"
+    },
+    {
+      "question_id": "stackoverflow:65728037",
+      "page_id": "matplotlib:gallery/lines_bars_and_markers/stackplot_demo",
+      "chunk_id": "matplotlib:gallery/lines_bars_and_markers/stackplot_demo#4"
+    },
+    {
+      "question_id": "stackoverflow:78453560",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.errorbar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.errorbar#0"
+    },
+    {
+      "question_id": "stackoverflow:67637829",
+      "page_id": "matplotlib:users/explain/colors/colormaps",
+      "chunk_id": "matplotlib:users/explain/colors/colormaps#29"
+    },
+    {
+      "question_id": "stackoverflow:71798863",
+      "page_id": "matplotlib:users/explain/customizing",
+      "chunk_id": "matplotlib:users/explain/customizing#18"
+    },
+    {
+      "question_id": "stackoverflow:68698587",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.animation.FuncAnimation",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.animation.FuncAnimation#0"
+    },
+    {
+      "question_id": "stackoverflow:67103212",
+      "page_id": "matplotlib:users/explain/axes/arranging_axes",
+      "chunk_id": "matplotlib:users/explain/axes/arranging_axes#30"
+    },
+    {
+      "question_id": "stackoverflow:70121429",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter#3"
+    },
+    {
+      "question_id": "stackoverflow:79361674",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec#4"
+    },
+    {
+      "question_id": "stackoverflow:69278742",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.inset_axes",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.inset_axes#1"
+    },
+    {
+      "question_id": "stackoverflow:66577395",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter#7"
+    },
+    {
+      "question_id": "stackoverflow:67306147",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hexbin",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hexbin#0"
+    },
+    {
+      "question_id": "stackoverflow:79306481",
+      "page_id": "matplotlib:users/explain/axes/constrainedlayout_guide",
+      "chunk_id": "matplotlib:users/explain/axes/constrainedlayout_guide#3"
+    },
+    {
+      "question_id": "stackoverflow:72710857",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.figure",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.figure#0"
+    },
+    {
+      "question_id": "stackoverflow:78699894",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.get_current_fig_manager",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.get_current_fig_manager#0"
+    },
+    {
+      "question_id": "stackoverflow:77790099",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.hist2d",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.hist2d#5"
+    },
+    {
+      "question_id": "stackoverflow:69745083",
+      "page_id": "matplotlib:gallery/shapes_and_collections/hatch_style_reference",
+      "chunk_id": "matplotlib:gallery/shapes_and_collections/hatch_style_reference#3"
+    },
+    {
+      "question_id": "stackoverflow:69568214",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.fill_between",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.fill_between#3"
+    },
+    {
+      "question_id": "stackoverflow:68895960",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.step",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.step#2"
+    },
+    {
+      "question_id": "stackoverflow:74899215",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Arc",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Arc#4"
+    },
+    {
+      "question_id": "stackoverflow:66577395",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.plot_date",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.plot_date#2"
+    },
+    {
+      "question_id": "stackoverflow:77712635",
+      "page_id": "matplotlib:gallery/mplot3d/mixed_subplots",
+      "chunk_id": "matplotlib:gallery/mplot3d/mixed_subplots#1"
+    },
+    {
+      "question_id": "stackoverflow:73602157",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.gridspec.SubplotSpec",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.gridspec.SubplotSpec#2"
+    },
+    {
+      "question_id": "stackoverflow:67671961",
+      "page_id": "matplotlib:users/explain/quick_start",
+      "chunk_id": "matplotlib:users/explain/quick_start#15"
+    },
+    {
+      "question_id": "stackoverflow:69982275",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots#14"
+    },
+    {
+      "question_id": "stackoverflow:68202599",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots#5"
+    },
+    {
+      "question_id": "stackoverflow:68942701",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.boxplot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.boxplot#9"
+    },
+    {
+      "question_id": "stackoverflow:73304778",
+      "page_id": "matplotlib:users/explain/colors/colormaps",
+      "chunk_id": "matplotlib:users/explain/colors/colormaps#29"
+    },
+    {
+      "question_id": "stackoverflow:72710857",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.show",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.show#1"
+    },
+    {
+      "question_id": "stackoverflow:72852858",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.annotate",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.annotate#2"
+    },
+    {
+      "question_id": "stackoverflow:79465001",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.FancyBboxPatch",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.FancyBboxPatch#0"
+    },
+    {
+      "question_id": "stackoverflow:69140016",
+      "page_id": "matplotlib:users/explain/colors/colormapnorms",
+      "chunk_id": "matplotlib:users/explain/colors/colormapnorms#3"
+    },
+    {
+      "question_id": "stackoverflow:68715304",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.secondary_xaxis",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.secondary_xaxis#0"
+    },
+    {
+      "question_id": "stackoverflow:70088437",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.xscale",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.xscale#0"
+    },
+    {
+      "question_id": "blender:290764",
+      "page_id": "blender:modeling/geometry_nodes/geometry/operations/merge_by_distance",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/operations/merge_by_distance#2"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/curve/operations/curve_to_mesh",
+      "chunk_id": "blender:modeling/geometry_nodes/curve/operations/curve_to_mesh#0"
+    },
+    {
+      "question_id": "blender:227702",
+      "page_id": "blender:editors/spreadsheet",
+      "chunk_id": "blender:editors/spreadsheet#8"
+    },
+    {
+      "question_id": "blender:312083",
+      "page_id": "blender:modeling/geometry_nodes/attribute/store_named_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/store_named_attribute#0"
+    },
+    {
+      "question_id": "blender:312136",
+      "page_id": "blender:modeling/geometry_nodes/curve/write/set_handle_positions",
+      "chunk_id": "blender:modeling/geometry_nodes/curve/write/set_handle_positions#4"
+    },
+    {
+      "question_id": "blender:304819",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/corners_of_edge",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/corners_of_edge#2"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#2"
+    },
+    {
+      "question_id": "blender:259752",
+      "page_id": "blender:modeling/geometry_nodes/geometry/geometry_to_instance",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/geometry_to_instance#0"
+    },
+    {
+      "question_id": "blender:328659",
+      "page_id": "blender:modeling/geometry_nodes/instances",
+      "chunk_id": "blender:modeling/geometry_nodes/instances#1"
+    },
+    {
+      "question_id": "blender:328237",
+      "page_id": "blender:modeling/geometry_nodes/inspection",
+      "chunk_id": "blender:modeling/geometry_nodes/inspection#8"
+    },
+    {
+      "question_id": "blender:324042",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#11"
+    },
+    {
+      "question_id": "blender:287882",
+      "page_id": "blender:editors/asset_browser",
+      "chunk_id": "blender:editors/asset_browser#15"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/input/scene/object_info",
+      "chunk_id": "blender:modeling/geometry_nodes/input/scene/object_info#2"
+    },
+    {
+      "question_id": "blender:305193",
+      "page_id": "blender:animation/shape_keys/shape_keys_panel",
+      "chunk_id": "blender:animation/shape_keys/shape_keys_panel#3"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/utilities/switch",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/switch#0"
+    },
+    {
+      "question_id": "blender:266539",
+      "page_id": "blender:modeling/meshes/properties/object_data",
+      "chunk_id": "blender:modeling/meshes/properties/object_data#3"
+    },
+    {
+      "question_id": "blender:227681",
+      "page_id": "blender:modeling/modifiers/generate/edge_split",
+      "chunk_id": "blender:modeling/modifiers/generate/edge_split#0"
+    },
+    {
+      "question_id": "blender:304819",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/face_of_corner",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/face_of_corner#3"
+    },
+    {
+      "question_id": "blender:254122",
+      "page_id": "blender:modeling/geometry_nodes/output/viewer",
+      "chunk_id": "blender:modeling/geometry_nodes/output/viewer#1"
+    },
+    {
+      "question_id": "blender:274557",
+      "page_id": "blender:modeling/geometry_nodes/fields",
+      "chunk_id": "blender:modeling/geometry_nodes/fields#3"
+    },
+    {
+      "question_id": "blender:255699",
+      "page_id": "blender:advanced/blender_directory_layout",
+      "chunk_id": "blender:advanced/blender_directory_layout#5"
+    },
+    {
+      "question_id": "blender:250576",
+      "page_id": "blender:modeling/geometry_nodes/fields",
+      "chunk_id": "blender:modeling/geometry_nodes/fields#7"
+    },
+    {
+      "question_id": "blender:321096",
+      "page_id": "blender:modeling/geometry_nodes/utilities/menu_switch",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/menu_switch#0"
+    },
+    {
+      "question_id": "blender:227681",
+      "page_id": "blender:modeling/modifiers/deform/smooth",
+      "chunk_id": "blender:modeling/modifiers/deform/smooth#2"
+    },
+    {
+      "question_id": "blender:272570",
+      "page_id": "blender:modeling/modifiers/introduction",
+      "chunk_id": "blender:modeling/modifiers/introduction#9"
+    },
+    {
+      "question_id": "blender:304819",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/edges_of_corner",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/edges_of_corner#3"
+    },
+    {
+      "question_id": "blender:319341",
+      "page_id": "blender:modeling/geometry_nodes/utilities/index_switch",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/index_switch#3"
+    },
+    {
+      "question_id": "blender:304841",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/vertex_of_corner",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/vertex_of_corner#0"
+    },
+    {
+      "question_id": "blender:313689",
+      "page_id": "blender:modeling/geometry_nodes/attribute/attribute_statistic",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/attribute_statistic#3"
+    },
+    {
+      "question_id": "blender:315805",
+      "page_id": "blender:render/shader_nodes/input/attribute",
+      "chunk_id": "blender:render/shader_nodes/input/attribute#2"
+    },
+    {
+      "question_id": "blender:302955",
+      "page_id": "blender:modeling/geometry_nodes/geometry/sample/index",
+      "chunk_id": "blender:modeling/geometry_nodes/geometry/sample/index#0"
+    },
+    {
+      "question_id": "blender:314539",
+      "page_id": "blender:modeling/geometry_nodes/attribute/capture_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/capture_attribute#3"
+    },
+    {
+      "question_id": "stackoverflow:78763118",
+      "page_id": "matplotlib:api/cm_api",
+      "chunk_id": "matplotlib:api/cm_api#1"
+    },
+    {
+      "question_id": "stackoverflow:73227632",
+      "page_id": "matplotlib:users/explain/figure/backends",
+      "chunk_id": "matplotlib:users/explain/figure/backends#14"
+    },
+    {
+      "question_id": "stackoverflow:67576146",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.fill_between",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.fill_between#3"
+    },
+    {
+      "question_id": "stackoverflow:72710857",
+      "page_id": "matplotlib:api/figure_api",
+      "chunk_id": "matplotlib:api/figure_api#88"
+    },
+    {
+      "question_id": "stackoverflow:68849739",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.animation.FuncAnimation",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.animation.FuncAnimation#0"
+    },
+    {
+      "question_id": "stackoverflow:67576469",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.ticklabel_format",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.ticklabel_format#1"
+    },
+    {
+      "question_id": "stackoverflow:72947809",
+      "page_id": "matplotlib:api/figure_api",
+      "chunk_id": "matplotlib:api/figure_api#10"
+    },
+    {
+      "question_id": "stackoverflow:69885183",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.imshow",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.imshow#1"
+    },
+    {
+      "question_id": "stackoverflow:65648502",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.boxplot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.boxplot#2"
+    },
+    {
+      "question_id": "stackoverflow:68078180",
+      "page_id": "matplotlib:gallery/pie_and_polar_charts/nested_pie",
+      "chunk_id": "matplotlib:gallery/pie_and_polar_charts/nested_pie#1"
+    },
+    {
+      "question_id": "stackoverflow:70088437",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.stairs",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.stairs#0"
+    },
+    {
+      "question_id": "stackoverflow:77790099",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist2d",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist2d#5"
+    },
+    {
+      "question_id": "stackoverflow:76460432",
+      "page_id": "matplotlib:users/explain/axes/legend_guide",
+      "chunk_id": "matplotlib:users/explain/axes/legend_guide#15"
+    },
+    {
+      "question_id": "stackoverflow:66446687",
+      "page_id": "matplotlib:users/explain/quick_start",
+      "chunk_id": "matplotlib:users/explain/quick_start#2"
+    },
+    {
+      "question_id": "stackoverflow:67481900",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.lines.Line2D#22"
+    },
+    {
+      "question_id": "stackoverflow:68990830",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.tight_layout",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.tight_layout#0"
+    },
+    {
+      "question_id": "gis:460064",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation#84"
+    },
+    {
+      "question_id": "gis:446335",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#31"
+    },
+    {
+      "question_id": "gis:463184",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#138"
+    },
+    {
+      "question_id": "gis:430014",
+      "page_id": "qgis:docs/user_manual/processing/3rdParty",
+      "chunk_id": "qgis:docs/user_manual/processing/3rdParty#18"
+    },
+    {
+      "question_id": "gis:384483",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion#9"
+    },
+    {
+      "question_id": "gis:474327",
+      "page_id": "qgis:docs/user_manual/working_with_raster/raster_analysis",
+      "chunk_id": "qgis:docs/user_manual/working_with_raster/raster_analysis#0"
+    },
+    {
+      "question_id": "gis:455614",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#102"
+    },
+    {
+      "question_id": "gis:460064",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/vectorconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/vectorconversion#18"
+    },
+    {
+      "question_id": "gis:400820",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous#64"
+    },
+    {
+      "question_id": "gis:474327",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#133"
+    },
+    {
+      "question_id": "gis:421699",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#102"
+    },
+    {
+      "question_id": "gis:384483",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorgeometry",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorgeometry#61"
+    },
+    {
+      "question_id": "gis:456122",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rastertools",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rastertools#19"
+    },
+    {
+      "question_id": "gis:445834",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#31"
+    },
+    {
+      "question_id": "gis:494218",
+      "page_id": "qgis:docs/user_manual/expressions/functions_list",
+      "chunk_id": "qgis:docs/user_manual/expressions/functions_list#486"
+    },
+    {
+      "question_id": "gis:450561",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous#13"
+    },
+    {
+      "question_id": "blender:256600",
+      "page_id": "blender:modeling/geometry_nodes/mesh/operations/flip_faces",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/operations/flip_faces#3"
+    },
+    {
+      "question_id": "blender:304841",
+      "page_id": "blender:modeling/geometry_nodes/mesh/read/vertex_neighbors",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/read/vertex_neighbors#3"
+    },
+    {
+      "question_id": "blender:324968",
+      "page_id": "blender:modeling/geometry_nodes/point/points_to_curves",
+      "chunk_id": "blender:modeling/geometry_nodes/point/points_to_curves#5"
+    },
+    {
+      "question_id": "blender:278624",
+      "page_id": "blender:editors/spreadsheet",
+      "chunk_id": "blender:editors/spreadsheet#0"
+    },
+    {
+      "question_id": "blender:251531",
+      "page_id": "blender:modeling/geometry_nodes/instances/realize_instances",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/realize_instances#1"
+    },
+    {
+      "question_id": "blender:288727",
+      "page_id": "blender:modeling/geometry_nodes/fields",
+      "chunk_id": "blender:modeling/geometry_nodes/fields#7"
+    },
+    {
+      "question_id": "blender:250443",
+      "page_id": "blender:modeling/geometry_nodes/point/distribute_points_on_faces",
+      "chunk_id": "blender:modeling/geometry_nodes/point/distribute_points_on_faces#4"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/utilities/menu_switch",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/menu_switch#0"
+    },
+    {
+      "question_id": "blender:296738",
+      "page_id": "blender:modeling/geometry_nodes/input/scene/object_info",
+      "chunk_id": "blender:modeling/geometry_nodes/input/scene/object_info#1"
+    },
+    {
+      "question_id": "blender:289347",
+      "page_id": "blender:modeling/geometry_nodes/utilities/field/evaluate_on_domain",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/field/evaluate_on_domain#0"
+    },
+    {
+      "question_id": "blender:289036",
+      "page_id": "blender:modeling/geometry_nodes/fields",
+      "chunk_id": "blender:modeling/geometry_nodes/fields#0"
+    },
+    {
+      "question_id": "blender:273541",
+      "page_id": "blender:modeling/geometry_nodes/fields",
+      "chunk_id": "blender:modeling/geometry_nodes/fields#6"
+    },
+    {
+      "question_id": "blender:297885",
+      "page_id": "blender:modeling/geometry_nodes/utilities/repeat_zone",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/repeat_zone#2"
+    },
+    {
+      "question_id": "blender:267502",
+      "page_id": "blender:modeling/geometry_nodes/attribute/remove_named_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/remove_named_attribute#0"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/utilities/vector/vector_math",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/vector/vector_math#4"
+    },
+    {
+      "question_id": "blender:332254",
+      "page_id": "blender:render/color_management",
+      "chunk_id": "blender:render/color_management#21"
+    },
+    {
+      "question_id": "stackoverflow:73602157",
+      "page_id": "matplotlib:api/figure_api",
+      "chunk_id": "matplotlib:api/figure_api#6"
+    },
+    {
+      "question_id": "stackoverflow:67350097",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.eventplot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.eventplot#0"
+    },
+    {
+      "question_id": "stackoverflow:78016152",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.grid",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.grid#0"
+    },
+    {
+      "question_id": "stackoverflow:70398579",
+      "page_id": "matplotlib:gallery/style_sheets/plot_solarizedlight2",
+      "chunk_id": "matplotlib:gallery/style_sheets/plot_solarizedlight2#0"
+    },
+    {
+      "question_id": "stackoverflow:74764302",
+      "page_id": "matplotlib:api/axes_api",
+      "chunk_id": "matplotlib:api/axes_api#33"
+    },
+    {
+      "question_id": "stackoverflow:68373591",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter#4"
+    },
+    {
+      "question_id": "stackoverflow:66404269",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar#8"
+    },
+    {
+      "question_id": "stackoverflow:68990830",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust#0"
+    },
+    {
+      "question_id": "stackoverflow:70398579",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.gcf",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.gcf#0"
+    },
+    {
+      "question_id": "stackoverflow:68828626",
+      "page_id": "matplotlib:users/explain/colors/colormaps",
+      "chunk_id": "matplotlib:users/explain/colors/colormaps#6"
+    },
+    {
+      "question_id": "stackoverflow:75449454",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.imshow",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.imshow#1"
+    },
+    {
+      "question_id": "stackoverflow:71817949",
+      "page_id": "matplotlib:users/explain/artists/transforms_tutorial",
+      "chunk_id": "matplotlib:users/explain/artists/transforms_tutorial#16"
+    },
+    {
+      "question_id": "stackoverflow:79361674",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplot_mosaic",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplot_mosaic#4"
+    },
+    {
+      "question_id": "stackoverflow:70088437",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist#11"
+    },
+    {
+      "question_id": "stackoverflow:72995215",
+      "page_id": "matplotlib:users/explain/artists/color_cycle",
+      "chunk_id": "matplotlib:users/explain/artists/color_cycle#1"
+    },
+    {
+      "question_id": "stackoverflow:65671392",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.animation.FuncAnimation",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.animation.FuncAnimation#4"
+    },
+    {
+      "question_id": "stackoverflow:78450595",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.quiver",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.quiver#0"
+    },
+    {
+      "question_id": "stackoverflow:70088437",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.yscale",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.yscale#0"
+    },
+    {
+      "question_id": "stackoverflow:68769075",
+      "page_id": "matplotlib:users/explain/axes/arranging_axes",
+      "chunk_id": "matplotlib:users/explain/axes/arranging_axes#30"
+    },
+    {
+      "question_id": "stackoverflow:66487928",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec#4"
+    },
+    {
+      "question_id": "stackoverflow:70063350",
+      "page_id": "matplotlib:users/explain/figure/backends",
+      "chunk_id": "matplotlib:users/explain/figure/backends#14"
+    },
+    {
+      "question_id": "stackoverflow:76734425",
+      "page_id": "matplotlib:tutorials/pyplot",
+      "chunk_id": "matplotlib:tutorials/pyplot#16"
+    },
+    {
+      "question_id": "stackoverflow:66137370",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust#1"
+    },
+    {
+      "question_id": "stackoverflow:69153035",
+      "page_id": "matplotlib:users/explain/toolkits/mplot3d",
+      "chunk_id": "matplotlib:users/explain/toolkits/mplot3d#0"
+    },
+    {
+      "question_id": "stackoverflow:67512126",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter#6"
+    },
+    {
+      "question_id": "stackoverflow:73635643",
+      "page_id": "matplotlib:gallery/lines_bars_and_markers/linestyles",
+      "chunk_id": "matplotlib:gallery/lines_bars_and_markers/linestyles#0"
+    },
+    {
+      "question_id": "stackoverflow:79695252",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.inset_axes",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.inset_axes#1"
+    },
+    {
+      "question_id": "stackoverflow:67605719",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.colors.ListedColormap",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.colors.ListedColormap#0"
+    },
+    {
+      "question_id": "stackoverflow:69904252",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.stackplot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.stackplot#1"
+    },
+    {
+      "question_id": "stackoverflow:68140087",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.plot#1"
+    },
+    {
+      "question_id": "stackoverflow:70437840",
+      "page_id": "matplotlib:users/explain/artists/color_cycle",
+      "chunk_id": "matplotlib:users/explain/artists/color_cycle#4"
+    },
+    {
+      "question_id": "stackoverflow:67420234",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.xticks",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.xticks#0"
+    },
+    {
+      "question_id": "stackoverflow:72714526",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.tick_params",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.tick_params#0"
+    },
+    {
+      "question_id": "stackoverflow:72280858",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xlabel",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xlabel#0"
+    },
+    {
+      "question_id": "stackoverflow:68596165",
+      "page_id": "matplotlib:api/table_api",
+      "chunk_id": "matplotlib:api/table_api#0"
+    },
+    {
+      "question_id": "stackoverflow:72684944",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec#4"
+    },
+    {
+      "question_id": "stackoverflow:79496136",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xticks",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xticks#1"
+    },
+    {
+      "question_id": "stackoverflow:73485081",
+      "page_id": "matplotlib:api/backend_pdf_api",
+      "chunk_id": "matplotlib:api/backend_pdf_api#0"
+    },
+    {
+      "question_id": "stackoverflow:72521182",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.legend",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.legend#15"
+    },
+    {
+      "question_id": "stackoverflow:67279657",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Wedge",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Wedge#0"
+    },
+    {
+      "question_id": "stackoverflow:72684944",
+      "page_id": "matplotlib:gallery/subplots_axes_and_figures/gridspec_multicolumn",
+      "chunk_id": "matplotlib:gallery/subplots_axes_and_figures/gridspec_multicolumn#1"
+    },
+    {
+      "question_id": "stackoverflow:69893252",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.tick_params",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.tick_params#2"
+    },
+    {
+      "question_id": "stackoverflow:69576380",
+      "page_id": "matplotlib:api/dates_api",
+      "chunk_id": "matplotlib:api/dates_api#1"
+    },
+    {
+      "question_id": "stackoverflow:66154591",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar#9"
+    },
+    {
+      "question_id": "stackoverflow:78763118",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.get_cmap",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.get_cmap#0"
+    },
+    {
+      "question_id": "stackoverflow:74764302",
+      "page_id": "matplotlib:api/cbook_api",
+      "chunk_id": "matplotlib:api/cbook_api#2"
+    },
+    {
+      "question_id": "stackoverflow:72493525",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_yticklabels",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_yticklabels#0"
+    },
+    {
+      "question_id": "stackoverflow:72957495",
+      "page_id": "matplotlib:users/explain/axes/legend_guide",
+      "chunk_id": "matplotlib:users/explain/axes/legend_guide#6"
+    },
+    {
+      "question_id": "stackoverflow:68990830",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_aspect",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_aspect#0"
+    },
+    {
+      "question_id": "stackoverflow:77704406",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.Patch",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.Patch#5"
+    },
+    {
+      "question_id": "stackoverflow:74236819",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplot",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplot#1"
+    },
+    {
+      "question_id": "stackoverflow:72423510",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots#4"
+    },
+    {
+      "question_id": "stackoverflow:66084052",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.hist#6"
+    },
+    {
+      "question_id": "stackoverflow:67092558",
+      "page_id": "matplotlib:users/explain/axes/arranging_axes",
+      "chunk_id": "matplotlib:users/explain/axes/arranging_axes#30"
+    },
+    {
+      "question_id": "stackoverflow:72280858",
+      "page_id": "matplotlib:api/text_api",
+      "chunk_id": "matplotlib:api/text_api#30"
+    },
+    {
+      "question_id": "stackoverflow:66016045",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.gridspec.GridSpec#2"
+    },
+    {
+      "question_id": "stackoverflow:79626184",
+      "page_id": "matplotlib:api/ticker_api",
+      "chunk_id": "matplotlib:api/ticker_api#30"
+    },
+    {
+      "question_id": "stackoverflow:69399603",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.scatter#11"
+    },
+    {
+      "question_id": "stackoverflow:78763118",
+      "page_id": "matplotlib:api/prev_api_changes/api_changes_3.7.0",
+      "chunk_id": "matplotlib:api/prev_api_changes/api_changes_3.7.0#2"
+    },
+    {
+      "question_id": "stackoverflow:67423685",
+      "page_id": "matplotlib:api/figure_api",
+      "chunk_id": "matplotlib:api/figure_api#87"
+    },
+    {
+      "question_id": "stackoverflow:69715554",
+      "page_id": "matplotlib:api/backend_bases_api",
+      "chunk_id": "matplotlib:api/backend_bases_api#44"
+    },
+    {
+      "question_id": "stackoverflow:68895960",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.stairs",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.stairs#1"
+    },
+    {
+      "question_id": "stackoverflow:68447458",
+      "page_id": "matplotlib:gallery/lines_bars_and_markers/bar_stacked",
+      "chunk_id": "matplotlib:gallery/lines_bars_and_markers/bar_stacked#0"
+    },
+    {
+      "question_id": "stackoverflow:68828626",
+      "page_id": "matplotlib:users/explain/colors/colormapnorms",
+      "chunk_id": "matplotlib:users/explain/colors/colormapnorms#3"
+    },
+    {
+      "question_id": "blender:332155",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#13"
+    },
+    {
+      "question_id": "blender:329687",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#11"
+    },
+    {
+      "question_id": "blender:245748",
+      "page_id": "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh#0"
+    },
+    {
+      "question_id": "blender:273541",
+      "page_id": "blender:files/asset_libraries/introduction",
+      "chunk_id": "blender:files/asset_libraries/introduction#21"
+    },
+    {
+      "question_id": "blender:274557",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#18"
+    },
+    {
+      "question_id": "blender:311676",
+      "page_id": "blender:modeling/geometry_nodes/utilities/field/accumulate_field",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/field/accumulate_field#1"
+    },
+    {
+      "question_id": "blender:267496",
+      "page_id": "blender:modeling/modifiers/deform/smooth",
+      "chunk_id": "blender:modeling/modifiers/deform/smooth#2"
+    },
+    {
+      "question_id": "blender:245645",
+      "page_id": "blender:modeling/geometry_nodes/instances/realize_instances",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/realize_instances#1"
+    },
+    {
+      "question_id": "blender:267502",
+      "page_id": "blender:modeling/geometry_nodes/attribute/store_named_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/store_named_attribute#4"
+    },
+    {
+      "question_id": "blender:272493",
+      "page_id": "blender:modeling/geometry_nodes/utilities/math/index",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/math/index#0"
+    },
+    {
+      "question_id": "blender:304841",
+      "page_id": "blender:modeling/geometry_nodes/mesh/topology/corners_of_edge",
+      "chunk_id": "blender:modeling/geometry_nodes/mesh/topology/corners_of_edge#0"
+    },
+    {
+      "question_id": "blender:266120",
+      "page_id": "blender:modeling/geometry_nodes/instances/instance_on_points",
+      "chunk_id": "blender:modeling/geometry_nodes/instances/instance_on_points#3"
+    },
+    {
+      "question_id": "blender:333973",
+      "page_id": "blender:modeling/geometry_nodes/attribute/domain_size",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/domain_size#0"
+    },
+    {
+      "question_id": "blender:303871",
+      "page_id": "blender:modeling/geometry_nodes/simulation/simulation_zone",
+      "chunk_id": "blender:modeling/geometry_nodes/simulation/simulation_zone#0"
+    },
+    {
+      "question_id": "blender:323885",
+      "page_id": "blender:animation/constraints/interface/common",
+      "chunk_id": "blender:animation/constraints/interface/common#6"
+    },
+    {
+      "question_id": "blender:279576",
+      "page_id": "blender:modeling/geometry_nodes/inspection",
+      "chunk_id": "blender:modeling/geometry_nodes/inspection#5"
+    },
+    {
+      "question_id": "stackoverflow:69065509",
+      "page_id": "matplotlib:api/ticker_api",
+      "chunk_id": "matplotlib:api/ticker_api#6"
+    },
+    {
+      "question_id": "stackoverflow:70835120",
+      "page_id": "matplotlib:gallery/images_contours_and_fields/image_antialiasing",
+      "chunk_id": "matplotlib:gallery/images_contours_and_fields/image_antialiasing#2"
+    },
+    {
+      "question_id": "stackoverflow:76973907",
+      "page_id": "matplotlib:api/typing_api",
+      "chunk_id": "matplotlib:api/typing_api#2"
+    },
+    {
+      "question_id": "stackoverflow:70826659",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar_label",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar_label#0"
+    },
+    {
+      "question_id": "stackoverflow:68447458",
+      "page_id": "matplotlib:tutorials/pyplot",
+      "chunk_id": "matplotlib:tutorials/pyplot#16"
+    },
+    {
+      "question_id": "stackoverflow:69893252",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar_label",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.bar_label#1"
+    },
+    {
+      "question_id": "stackoverflow:68447458",
+      "page_id": "matplotlib:gallery/lines_bars_and_markers/fill_between_demo",
+      "chunk_id": "matplotlib:gallery/lines_bars_and_markers/fill_between_demo#2"
+    },
+    {
+      "question_id": "stackoverflow:66086191",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.subplots#4"
+    },
+    {
+      "question_id": "stackoverflow:66191268",
+      "page_id": "matplotlib:api/colors_api",
+      "chunk_id": "matplotlib:api/colors_api#8"
+    },
+    {
+      "question_id": "stackoverflow:72648532",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.matshow",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.matshow#0"
+    },
+    {
+      "question_id": "stackoverflow:66483409",
+      "page_id": "matplotlib:api/axes_api",
+      "chunk_id": "matplotlib:api/axes_api#23"
+    },
+    {
+      "question_id": "stackoverflow:74112099",
+      "page_id": "matplotlib:users/explain/figure/backends",
+      "chunk_id": "matplotlib:users/explain/figure/backends#3"
+    },
+    {
+      "question_id": "stackoverflow:68693422",
+      "page_id": "matplotlib:users/explain/text/annotations",
+      "chunk_id": "matplotlib:users/explain/text/annotations#13"
+    },
+    {
+      "question_id": "stackoverflow:78711552",
+      "page_id": "matplotlib:api/colorbar_api",
+      "chunk_id": "matplotlib:api/colorbar_api#7"
+    },
+    {
+      "question_id": "stackoverflow:72620119",
+      "page_id": "matplotlib:api/_enums_api",
+      "chunk_id": "matplotlib:api/_enums_api#2"
+    },
+    {
+      "question_id": "stackoverflow:78529013",
+      "page_id": "matplotlib:api/collections_api",
+      "chunk_id": "matplotlib:api/collections_api#211"
+    },
+    {
+      "question_id": "stackoverflow:66943917",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.ion",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.ion#0"
+    },
+    {
+      "question_id": "stackoverflow:71272988",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.errorbar",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.errorbar#1"
+    },
+    {
+      "question_id": "stackoverflow:77409470",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.axis",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.axis#1"
+    },
+    {
+      "question_id": "stackoverflow:68738800",
+      "page_id": "matplotlib:api/axes_api",
+      "chunk_id": "matplotlib:api/axes_api#3"
+    },
+    {
+      "question_id": "stackoverflow:69045499",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar_label",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar_label#3"
+    },
+    {
+      "question_id": "stackoverflow:74120708",
+      "page_id": "matplotlib:users/explain/artists/paths",
+      "chunk_id": "matplotlib:users/explain/artists/paths#1"
+    },
+    {
+      "question_id": "stackoverflow:69657280",
+      "page_id": "matplotlib:gallery/statistics/histogram_histtypes",
+      "chunk_id": "matplotlib:gallery/statistics/histogram_histtypes#3"
+    },
+    {
+      "question_id": "stackoverflow:78763118",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.colors.ListedColormap",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.colors.ListedColormap#0"
+    },
+    {
+      "question_id": "stackoverflow:78531672",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.PathPatch",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.PathPatch#0"
+    },
+    {
+      "question_id": "stackoverflow:70857810",
+      "page_id": "matplotlib:users/explain/toolkits/mplot3d",
+      "chunk_id": "matplotlib:users/explain/toolkits/mplot3d#0"
+    },
+    {
+      "question_id": "stackoverflow:66738036",
+      "page_id": "matplotlib:api/toolkits/mplot3d/faq",
+      "chunk_id": "matplotlib:api/toolkits/mplot3d/faq#1"
+    },
+    {
+      "question_id": "stackoverflow:79496136",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xticklabels",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xticklabels#0"
+    },
+    {
+      "question_id": "stackoverflow:66943917",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.pyplot.pause",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.pyplot.pause#0"
+    },
+    {
+      "question_id": "stackoverflow:69904252",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.fill_between",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.fill_between#3"
+    },
+    {
+      "question_id": "stackoverflow:68765090",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.patches.FancyBboxPatch",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.patches.FancyBboxPatch#0"
+    },
+    {
+      "question_id": "stackoverflow:75998713",
+      "page_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.twinx",
+      "chunk_id": "matplotlib:api/_as_gen/matplotlib.axes.Axes.twinx#0"
+    },
+    {
+      "question_id": "gis:494218",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation#85"
+    },
+    {
+      "question_id": "gis:426714",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/layertools",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/layertools#10"
+    },
+    {
+      "question_id": "gis:451235",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorgeometry",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorgeometry#108"
+    },
+    {
+      "question_id": "gis:395537",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation#84"
+    },
+    {
+      "question_id": "gis:481838",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasteranalysis#72"
+    },
+    {
+      "question_id": "gis:424035",
+      "page_id": "qgis:docs/user_manual/working_with_raster/raster_analysis",
+      "chunk_id": "qgis:docs/user_manual/working_with_raster/raster_analysis#7"
+    },
+    {
+      "question_id": "gis:456122",
+      "page_id": "qgis:docs/user_manual/working_with_raster/raster_analysis",
+      "chunk_id": "qgis:docs/user_manual/working_with_raster/raster_analysis#1"
+    },
+    {
+      "question_id": "gis:482758",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion#16"
+    },
+    {
+      "question_id": "gis:435484",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous#20"
+    },
+    {
+      "question_id": "gis:400820",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#117"
+    },
+    {
+      "question_id": "gis:420896",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectoranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectoranalysis#1"
+    },
+    {
+      "question_id": "gis:468415",
+      "page_id": "qgis:docs/user_manual/managing_data_source/create_layers",
+      "chunk_id": "qgis:docs/user_manual/managing_data_source/create_layers#23"
+    },
+    {
+      "question_id": "gis:482758",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#199"
+    },
+    {
+      "question_id": "gis:444896",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasterprojections",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasterprojections#5"
+    },
+    {
+      "question_id": "gis:471065",
+      "page_id": "qgis:docs/user_manual/map_views/map_view",
+      "chunk_id": "qgis:docs/user_manual/map_views/map_view#77"
+    },
+    {
+      "question_id": "blender:323642",
+      "page_id": "blender:animation/constraints/interface/common",
+      "chunk_id": "blender:animation/constraints/interface/common#5"
+    },
+    {
+      "question_id": "blender:320759",
+      "page_id": "blender:modeling/geometry_nodes/utilities/field/evaluate_on_domain",
+      "chunk_id": "blender:modeling/geometry_nodes/utilities/field/evaluate_on_domain#0"
+    },
+    {
+      "question_id": "blender:267629",
+      "page_id": "blender:interface/controls/nodes/parts",
+      "chunk_id": "blender:interface/controls/nodes/parts#7"
+    },
+    {
+      "question_id": "blender:255557",
+      "page_id": "blender:interface/controls/nodes/frame",
+      "chunk_id": "blender:interface/controls/nodes/frame#0"
+    },
+    {
+      "question_id": "blender:324189",
+      "page_id": "blender:render/cameras",
+      "chunk_id": "blender:render/cameras#12"
+    },
+    {
+      "question_id": "blender:310727",
+      "page_id": "blender:interface/controls/nodes/parts",
+      "chunk_id": "blender:interface/controls/nodes/parts#10"
+    },
+    {
+      "question_id": "blender:306648",
+      "page_id": "blender:modeling/geometry_nodes/attribute/capture_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/capture_attribute#0"
+    },
+    {
+      "question_id": "blender:281582",
+      "page_id": "blender:modeling/geometry_nodes/attributes_reference",
+      "chunk_id": "blender:modeling/geometry_nodes/attributes_reference#18"
+    },
+    {
+      "question_id": "blender:255834",
+      "page_id": "blender:modeling/geometry_nodes/attribute/capture_attribute",
+      "chunk_id": "blender:modeling/geometry_nodes/attribute/capture_attribute#6"
+    },
+    {
+      "question_id": "gis:416211",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#135"
+    },
+    {
+      "question_id": "gis:460645",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation#26"
+    },
+    {
+      "question_id": "gis:459760",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#124"
+    },
+    {
+      "question_id": "gis:429547",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#94"
+    },
+    {
+      "question_id": "gis:462691",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis#21"
+    },
+    {
+      "question_id": "gis:494218",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/vectorconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/vectorconversion#16"
+    },
+    {
+      "question_id": "gis:450760",
+      "page_id": "qgis:docs/user_manual/working_with_raster/raster_analysis",
+      "chunk_id": "qgis:docs/user_manual/working_with_raster/raster_analysis#0"
+    },
+    {
+      "question_id": "gis:456122",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion#16"
+    },
+    {
+      "question_id": "gis:459760",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation#71"
+    },
+    {
+      "question_id": "gis:456122",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous#35"
+    },
+    {
+      "question_id": "gis:435484",
+      "page_id": "qgis:docs/training_manual/processing/batch_conversion",
+      "chunk_id": "qgis:docs/training_manual/processing/batch_conversion#6"
+    },
+    {
+      "question_id": "gis:397428",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion#9"
+    },
+    {
+      "question_id": "gis:482758",
+      "page_id": "qgis:docs/training_manual/processing/batch_conversion",
+      "chunk_id": "qgis:docs/training_manual/processing/batch_conversion#1"
+    },
+    {
+      "question_id": "gis:485456",
+      "page_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/gdal/rasterconversion#5"
+    },
+    {
+      "question_id": "gis:435484",
+      "page_id": "qgis:docs/user_manual/processing/batch",
+      "chunk_id": "qgis:docs/user_manual/processing/batch#2"
+    },
+    {
+      "question_id": "gis:384483",
+      "page_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation",
+      "chunk_id": "qgis:docs/user_manual/processing_algs/qgis/vectorcreation#88"
+    }
+  ],
+  "train_seconds": 4.515,
+  "peak_vram_bytes_reserved": 3844079616,
+  "checkpoint": {
+    "directory": "models/checkpoint-3-dl-retrieval/bge-full-seed2026-v1",
+    "weights_sha256": "08cf1f09b7b681f96448d9b3ee49a104f229d2bea46a5494ae53ec0b57f0fe67",
+    "verified_parameter": "embeddings.word_embeddings.weight"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "cuda": "13.4",
+    "packages": {
+      "torch": "2.15.0+cu134",
+      "transformers": "5.22.2",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.4"
+    },
+    "deterministic_algorithms": false
+  },
+  "validation": {
+    "metrics": {
+      "MRR@10": 0.19346361185983826,
+      "Hit@5": 0.2830188679245283,
+      "Recall@5": 0.25471698113207547,
+      "Recall@10": 0.4056603773584906
+    },
+    "queries": {
+      "blender:226777": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/utilities/rotation/axis_angle_to_rotation",
+          "blender:modeling/geometry_nodes/utilities/rotation/align_rotation_to_vector",
+          "blender:modeling/geometry_nodes/curve/read/curve_tilt",
+          "blender:modeling/geometry_nodes/mesh/read/edge_angle",
+          "blender:animation/drivers/workflow_examples",
+          "blender:modeling/geometry_nodes/curve/write/set_curve_tilt",
+          "blender:modeling/geometry_nodes/instances/instance_on_points",
+          "blender:modeling/geometry_nodes/curve/topology/offset_point_in_curve",
+          "blender:modeling/geometry_nodes/utilities/rotation/rotation_to_euler",
+          "blender:editors/texture_node/types/converter/math"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:248064": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/geometry/sample/geometry_proximity",
+          "blender:modeling/geometry_nodes/geometry/sample/index",
+          "blender:modeling/geometry_nodes/geometry/sample/index_of_nearest",
+          "blender:modeling/geometry_nodes/mesh/sample/sample_nearest_surface",
+          "blender:modeling/geometry_nodes/geometry/operations/merge_by_distance",
+          "blender:modeling/geometry_nodes/utilities/vector/vector_math",
+          "blender:modeling/geometry_nodes/geometry/read/radius",
+          "blender:modeling/geometry_nodes/instances/instances_to_points",
+          "blender:modeling/geometry_nodes/point/points_to_vertices",
+          "blender:modeling/geometry_nodes/utilities/math/map_range"
+        ],
+        "first_relevant_rank_at_10": 3,
+        "rr_at_10": 0.3333333333333333,
+        "hit_at_5": 1.0,
+        "recall_at_5": 0.5,
+        "recall_at_10": 0.5,
+        "missing_targets": []
+      },
+      "blender:253620": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/utilities/random_value",
+          "blender:modeling/geometry_nodes/inspection",
+          "blender:modeling/geometry_nodes/point/distribute_points_on_faces",
+          "blender:modeling/geometry_nodes/geometry/sample/sample_index",
+          "blender:modeling/geometry_nodes/geometry/operations/transform_geometry",
+          "blender:modeling/geometry_nodes/geometry/geometry_to_instance",
+          "blender:modeling/geometry_nodes/curve/primitives/quadrilateral",
+          "blender:modeling/geometry_nodes/utilities/for_each_geometry_zone",
+          "blender:modeling/geometry_nodes/mesh/primitives/mesh_circle",
+          "blender:modeling/geometry_nodes/utilities/repeat_zone"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:264857": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/curve/topology/points_of_curve",
+          "blender:modeling/geometry_nodes/mesh/topology/edges_of_vertex",
+          "blender:modeling/geometry_nodes/mesh/topology/corners_of_vertex",
+          "blender:modeling/geometry_nodes/point/points_to_curves",
+          "blender:modeling/geometry_nodes/inspection",
+          "blender:modeling/geometry_nodes/mesh/topology/corners_of_edge",
+          "blender:modeling/geometry_nodes/point/distribute_points_on_faces",
+          "blender:modeling/geometry_nodes/mesh/operations/mesh_to_points",
+          "blender:modeling/geometry_nodes/geometry/sample/geometry_proximity",
+          "blender:modeling/geometry_nodes/geometry/sample/sample_index"
+        ],
+        "first_relevant_rank_at_10": 1,
+        "rr_at_10": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "blender:274485": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/utilities/random_value",
+          "blender:modeling/geometry_nodes/utilities/for_each_geometry_zone",
+          "blender:modeling/geometry_nodes/geometry/geometry_to_instance",
+          "blender:modeling/geometry_nodes/utilities/field/accumulate_field",
+          "blender:modeling/geometry_nodes/instances/instance_on_points",
+          "blender:modeling/geometry_nodes/instances",
+          "blender:modeling/geometry_nodes/inspection",
+          "blender:modeling/geometry_nodes/instances/instances_to_points",
+          "blender:modeling/geometry_nodes/instances/translate_instances",
+          "blender:editors/geometry_node"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:296524": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/geometry/geometry_to_instance",
+          "blender:modeling/geometry_nodes/geometry/join_geometry",
+          "blender:modeling/geometry_nodes/instances/realize_instances",
+          "blender:modeling/geometry_nodes/instances/translate_instances",
+          "blender:modeling/geometry_nodes/instances/instance_on_points",
+          "blender:modeling/geometry_nodes/utilities/for_each_geometry_zone",
+          "blender:modeling/geometry_nodes/geometry/operations/split_to_instances",
+          "blender:modeling/geometry_nodes/input/scene/self_object",
+          "blender:modeling/geometry_nodes/instances/scale_instances",
+          "blender:modeling/geometry_nodes/instances"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:296762": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/curve/write/set_curve_radius",
+          "blender:modeling/geometry_nodes/curve/operations/curve_to_mesh",
+          "blender:modeling/modifiers/deform/smooth",
+          "blender:modeling/geometry_nodes/curve/operations/fillet_curve",
+          "blender:animation/drivers/workflow_examples",
+          "blender:modeling/geometry_nodes/hair/deformation/blend_hair_curves",
+          "blender:modeling/geometry_nodes/mesh/operations/subdivision_surface",
+          "blender:modeling/geometry_nodes/hair/deformation/roll_hair_curves",
+          "blender:modeling/geometry_nodes/mesh/operations/edge_paths_to_curves",
+          "blender:modeling/geometry_nodes/hair/guides/curl_hair_curves"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:299561": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/geometry/sample/geometry_proximity",
+          "blender:modeling/geometry_nodes/instances/instance_on_points",
+          "blender:modeling/geometry_nodes/geometry/geometry_to_instance",
+          "blender:modeling/geometry_nodes/instances/scale_instances",
+          "blender:modeling/geometry_nodes/instances/instances_to_points",
+          "blender:modeling/geometry_nodes/instances",
+          "blender:modeling/geometry_nodes/geometry/operations/merge_by_distance",
+          "blender:modeling/geometry_nodes/instances/realize_instances",
+          "blender:modeling/geometry_nodes/geometry/sample/index",
+          "blender:modeling/geometry_nodes/geometry/operations/separate_components"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:299840": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/geometry/operations/transform_geometry",
+          "blender:editors/geometry_node",
+          "blender:modeling/meshes/properties/object_data",
+          "blender:modeling/geometry_nodes/geometry/write/set_position",
+          "blender:modeling/geometry_nodes/geometry/sample/geometry_proximity",
+          "blender:modeling/geometry_nodes/geometry/join_geometry",
+          "blender:modeling/geometry_nodes/geometry/operations/split_to_instances",
+          "blender:modeling/modifiers/introduction",
+          "blender:modeling/modifiers/deform/smooth",
+          "blender:modeling/geometry_nodes/group"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:302193": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/mesh/uv/pack_uv_islands",
+          "blender:modeling/geometry_nodes/hair/read/hair_attachment_info",
+          "blender:modeling/geometry_nodes/mesh/operations/subdivision_surface",
+          "blender:modeling/geometry_nodes/mesh/primitives/cube",
+          "blender:modeling/meshes/properties/object_data",
+          "blender:modeling/geometry_nodes/mesh/primitives/grid",
+          "blender:modeling/modifiers/generate/edge_split",
+          "blender:modeling/geometry_nodes/mesh/topology/edges_of_vertex",
+          "blender:modeling/geometry_nodes/mesh/primitives/cone",
+          "blender:modeling/geometry_nodes/mesh/read/edge_angle"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:313966": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/instances/scale_instances",
+          "blender:modeling/geometry_nodes/utilities/text/string_to_curves",
+          "blender:modeling/geometry_nodes/instances",
+          "blender:modeling/geometry_nodes/utilities/color/rgb_curves",
+          "blender:modeling/geometry_nodes/point/points_to_curves",
+          "blender:modeling/geometry_nodes/curve/write/set_curve_radius",
+          "blender:modeling/geometry_nodes/utilities/math/index",
+          "blender:modeling/geometry_nodes/curve/topology/curve_of_point",
+          "blender:modeling/geometry_nodes/curve/topology/offset_point_in_curve",
+          "blender:modeling/geometry_nodes/curve/topology/points_of_curve"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:314290": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/geometry/sample/geometry_proximity",
+          "blender:modeling/geometry_nodes/utilities/for_each_geometry_zone",
+          "blender:modeling/geometry_nodes/material/set_material",
+          "blender:editors/geometry_node",
+          "blender:modeling/geometry_nodes/texture/brick",
+          "blender:modeling/geometry_nodes/mesh/operations/scale_elements",
+          "blender:render/shader_nodes/input/object_info",
+          "blender:modeling/geometry_nodes/attribute/capture_attribute",
+          "blender:modeling/geometry_nodes/hair/deformation/blend_hair_curves",
+          "blender:modeling/geometry_nodes/material/replace_material"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:318158": {
+        "top_pages": [
+          "blender:interface/controls/nodes/parts",
+          "blender:modeling/geometry_nodes/fields",
+          "blender:render/shader_nodes/input/attribute",
+          "blender:editors/3dview/display/overlays",
+          "blender:modeling/geometry_nodes/texture/brick",
+          "blender:render/color_management",
+          "blender:modeling/geometry_nodes/utilities/color/rgb_curves",
+          "blender:modeling/geometry_nodes/utilities/rotation/rotation_to_euler",
+          "blender:render/shader_nodes/input/object_info",
+          "blender:modeling/geometry_nodes/instances/translate_instances"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:318551": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/hair/generation/interpolate_hair_curves",
+          "blender:modeling/geometry_nodes/utilities/text/string_to_curves",
+          "blender:modeling/geometry_nodes/hair/guides/curl_hair_curves",
+          "blender:modeling/geometry_nodes/hair/read/hair_attachment_info",
+          "blender:modeling/geometry_nodes/hair/generation/generate_hair_curves",
+          "blender:modeling/geometry_nodes/hair/guides/braid_hair_curves",
+          "blender:modeling/geometry_nodes/mesh/operations/extrude_mesh",
+          "blender:modeling/geometry_nodes/hair/guides/clump_hair_curves",
+          "blender:modeling/modifiers/introduction",
+          "blender:modeling/modifiers/generate/edge_split"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "blender:329451": {
+        "top_pages": [
+          "blender:files/asset_libraries/introduction",
+          "blender:editors/asset_browser",
+          "blender:modeling/geometry_nodes/material/set_material",
+          "blender:modeling/geometry_nodes/material/replace_material",
+          "blender:modeling/geometry_nodes/mesh/operations/dual_mesh",
+          "blender:modeling/geometry_nodes/input/constant/material",
+          "blender:modeling/geometry_nodes/geometry/geometry_to_instance",
+          "blender:modeling/geometry_nodes/geometry/operations/transform_geometry",
+          "blender:modeling/geometry_nodes/geometry/write/set_geometry_name",
+          "blender:modeling/geometry_nodes/instances/realize_instances"
+        ],
+        "first_relevant_rank_at_10": 1,
+        "rr_at_10": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "blender:332338": {
+        "top_pages": [
+          "blender:modeling/geometry_nodes/material/set_material",
+          "blender:modeling/geometry_nodes/input/constant/material",
+          "blender:modeling/modifiers/generate/edge_split",
+          "blender:modeling/geometry_nodes/mesh/read/edge_vertices",
+          "blender:modeling/geometry_nodes/material/replace_material",
+          "blender:modeling/geometry_nodes/mesh/topology/edges_of_vertex",
+          "blender:modeling/geometry_nodes/mesh/operations/edge_paths_to_selection",
+          "blender:modeling/geometry_nodes/geometry/join_geometry",
+          "blender:modeling/geometry_nodes/mesh/topology/corners_of_edge",
+          "blender:modeling/geometry_nodes/geometry/operations/separate_geometry"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "gis:387985": {
+        "top_pages": [
+          "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+          "qgis:docs/pyqgis_developer_cookbook/raster",
+          "qgis:docs/training_manual/complete_analysis/analysis_exercise",
+          "qgis:docs/training_manual/processing/no_data",
+          "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+          "qgis:docs/user_manual/processing_algs/qgis/vectoranalysis",
+          "qgis:docs/user_manual/expressions/functions_list",
+          "qgis:docs/user_manual/processing_algs/qgis/vectorgeneral",
+          "qgis:docs/user_manual/processing_algs/gdal/rasteranalysis",
+          "qgis:docs/user_manual/working_with_raster/raster_properties"
+        ],
+        "first_relevant_rank_at_10": 1,
+        "rr_at_10": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "gis:415645": {
+        "top_pages": [
+          "qgis:docs/user_manual/processing_algs/qgis/vectoranalysis",
+          "qgis:docs/user_manual/processing_algs/qgis/checkgeometry",
+          "qgis:docs/training_manual/processing/modeler_twi",
+          "qgis:docs/user_manual/expressions/functions_list",
+          "qgis:docs/user_manual/map_views/elevation_profile",
+          "qgis:docs/user_manual/processing_algs/qgis/vectorgeometry",
+          "qgis:docs/user_manual/working_with_vector/attribute_table",
+          "qgis:docs/user_manual/working_with_point_clouds/point_clouds",
+          "qgis:docs/user_manual/working_with_vector/editing_geometry_attributes",
+          "qgis:docs/user_manual/processing_algs/qgis/vectorcreation"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "gis:422426": {
+        "top_pages": [
+          "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+          "qgis:docs/training_manual/processing/no_data",
+          "qgis:docs/training_manual/complete_analysis/analysis_exercise",
+          "qgis:docs/user_manual/working_with_raster/raster_analysis",
+          "qgis:docs/pyqgis_developer_cookbook/geometry",
+          "qgis:docs/user_manual/processing_algs/qgis/interpolation",
+          "qgis:docs/user_manual/processing_algs/gdal/vectorgeoprocessing",
+          "qgis:docs/user_manual/processing_algs/gdal/rastermiscellaneous",
+          "qgis:docs/training_manual/processing/vector_calculator",
+          "qgis:docs/training_manual/processing/hydro"
+        ],
+        "first_relevant_rank_at_10": 1,
+        "rr_at_10": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "gis:423496": {
+        "top_pages": [
+          "qgis:docs/training_manual/processing/hydro",
+          "qgis:docs/user_manual/processing_algs/qgis/vectoranalysis",
+          "qgis:docs/training_manual/processing/no_data",
+          "qgis:docs/training_manual/forestry/basic_lidar",
+          "qgis:docs/training_manual/vector_analysis/spatial_statistics",
+          "qgis:docs/training_manual/processing/modeler_twi",
+          "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+          "qgis:docs/training_manual/grass/grass_tools",
+          "qgis:docs/training_manual/processing/iterative",
+          "qgis:docs/user_manual/map_views/3d_map_view"
+        ],
+        "first_relevant_rank_at_10": 7,
+        "rr_at_10": 0.14285714285714285,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "gis:437970": {
+        "top_pages": [
+          "qgis:docs/training_manual/rasters/changing_symbology",
+          "qgis:docs/user_manual/processing_algs/qgis/cartography",
+          "qgis:docs/user_manual/working_with_raster/raster_properties",
+          "qgis:docs/pyqgis_developer_cookbook/vector",
+          "qgis:docs/user_manual/processing_algs/gdal/rasterconversion",
+          "qgis:docs/user_manual/working_with_point_clouds/point_clouds",
+          "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+          "qgis:docs/training_manual/complete_analysis/analysis_exercise",
+          "qgis:docs/user_manual/working_with_vector/editing_geometry_attributes",
+          "qgis:docs/user_manual/introduction/project_files"
+        ],
+        "first_relevant_rank_at_10": 1,
+        "rr_at_10": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_5": 0.5,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "gis:443855": {
+        "top_pages": [
+          "qgis:docs/training_manual/vector_analysis/spatial_statistics",
+          "qgis:docs/training_manual/create_vector_data/create_new_vector",
+          "qgis:docs/user_manual/processing_algs/qgis/rasteranalysis",
+          "qgis:docs/user_manual/working_with_point_clouds/point_clouds",
+          "qgis:docs/training_manual/forestry/systematic_sampling",
+          "qgis:docs/user_manual/managing_data_source/georeferencer",
+          "qgis:docs/training_manual/processing/warning",
+          "qgis:docs/training_manual/processing/selection",
+          "qgis:docs/training_manual/forestry/basic_lidar",
+          "qgis:docs/user_manual/processing_algs/qgis/vectorgeometry"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "gis:473945": {
+        "top_pages": [
+          "qgis:docs/training_manual/rasters/changing_symbology",
+          "qgis:docs/pyqgis_developer_cookbook/vector",
+          "qgis:docs/training_manual/basic_map/symbology",
+          "qgis:docs/user_manual/processing_algs/qgis/cartography",
+          "qgis:docs/user_manual/working_with_raster/raster_properties",
+          "qgis:docs/training_manual/complete_analysis/analysis_exercise",
+          "qgis:docs/user_manual/map_views/map_view",
+          "qgis:docs/user_manual/processing_algs/qgis/vectorgeneral",
+          "qgis:docs/user_manual/working_with_raster/raster_analysis",
+          "qgis:docs/user_manual/working_with_vector/joins_relations"
+        ],
+        "first_relevant_rank_at_10": 9,
+        "rr_at_10": 0.1111111111111111,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:65541863": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.pyplot.annotate",
+          "matplotlib:gallery/lines_bars_and_markers/markevery_demo",
+          "matplotlib:api/axes_api",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.annotate",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:api/text_api",
+          "matplotlib:users/explain/text/annotations",
+          "matplotlib:users/explain/artists/transforms_tutorial",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.axline",
+          "matplotlib:api/_as_gen/matplotlib.lines.Line2D"
+        ],
+        "first_relevant_rank_at_10": 8,
+        "rr_at_10": 0.125,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:65552368": {
+        "top_pages": [
+          "matplotlib:gallery/widgets/span_selector",
+          "matplotlib:api/widgets_api",
+          "matplotlib:gallery/animation/strip_chart",
+          "matplotlib:api/prev_api_changes/api_changes_3.7.0",
+          "matplotlib:users/explain/text/text_intro",
+          "matplotlib:gallery/ticks/auto_ticks",
+          "matplotlib:gallery/ticks/tick_labels_from_values",
+          "matplotlib:gallery/subplots_axes_and_figures/auto_subplots_adjust",
+          "matplotlib:api/axis_api",
+          "matplotlib:api/ticker_api"
+        ],
+        "first_relevant_rank_at_10": 1,
+        "rr_at_10": 1.0,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:65781401": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.bar",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.colorbar",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.barbs",
+          "matplotlib:api/collections_api",
+          "matplotlib:api/_as_gen/matplotlib.figure.Figure.set_edgecolor",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:gallery/style_sheets/style_sheets_reference",
+          "matplotlib:api/colorbar_api",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.hist"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:65860572": {
+        "top_pages": [
+          "matplotlib:gallery/lines_bars_and_markers/marker_reference",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.scatter",
+          "matplotlib:api/_as_gen/matplotlib.markers.MarkerStyle",
+          "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:gallery/shapes_and_collections/scatter",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.show",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplots"
+        ],
+        "first_relevant_rank_at_10": 2,
+        "rr_at_10": 0.5,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:66579313": {
+        "top_pages": [
+          "matplotlib:gallery/shapes_and_collections/scatter",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.scatter",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+          "matplotlib:gallery/misc/zorder_demo",
+          "matplotlib:gallery/lines_bars_and_markers/scatter_with_legend",
+          "matplotlib:gallery/mplot3d/scatter3d",
+          "matplotlib:gallery/lines_bars_and_markers/scatter_masked",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.show",
+          "matplotlib:users/explain/toolkits/mplot3d",
+          "matplotlib:gallery/ticks/auto_ticks"
+        ],
+        "first_relevant_rank_at_10": 3,
+        "rr_at_10": 0.3333333333333333,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:67023749": {
+        "top_pages": [
+          "matplotlib:gallery/pie_and_polar_charts/pie_features",
+          "matplotlib:gallery/pie_and_polar_charts/nested_pie",
+          "matplotlib:gallery/pie_and_polar_charts/bar_of_pie",
+          "matplotlib:api/_as_gen/matplotlib.patches.Wedge",
+          "matplotlib:gallery/text_labels_and_annotations/arrow_demo",
+          "matplotlib:api/_as_gen/mpl_toolkits.axes_grid1.anchored_artists.AnchoredDirectionArrows",
+          "matplotlib:users/explain/text/annotations",
+          "matplotlib:api/_as_gen/matplotlib.patches.Circle",
+          "matplotlib:api/text_api",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar_label"
+        ],
+        "first_relevant_rank_at_10": 7,
+        "rr_at_10": 0.14285714285714285,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.5,
+        "missing_targets": []
+      },
+      "stackoverflow:67074374": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.axvline",
+          "matplotlib:gallery/lines_bars_and_markers/linestyles",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.eventplot",
+          "matplotlib:gallery/misc/zorder_demo",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+          "matplotlib:gallery/lines_bars_and_markers/barh",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.stairs",
+          "matplotlib:gallery/pie_and_polar_charts/polar_demo",
+          "matplotlib:api/collections_api"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:67203338": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.acorr",
+          "matplotlib:users/explain/axes/axes_units",
+          "matplotlib:api/path_api",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.contains_point",
+          "matplotlib:gallery/showcase/integral",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.fill_between",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:tutorials/pyplot",
+          "matplotlib:users/explain/text/annotations"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:67235997": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.hist",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.hist",
+          "matplotlib:gallery/statistics/hist",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+          "matplotlib:users/explain/colors/colorbar_only",
+          "matplotlib:api/_as_gen/matplotlib.colors.ListedColormap",
+          "matplotlib:gallery/statistics/histogram_histtypes",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:api/colorbar_api",
+          "matplotlib:gallery/images_contours_and_fields/multi_image"
+        ],
+        "first_relevant_rank_at_10": 5,
+        "rr_at_10": 0.2,
+        "hit_at_5": 1.0,
+        "recall_at_5": 0.5,
+        "recall_at_10": 0.5,
+        "missing_targets": []
+      },
+      "stackoverflow:67372177": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:gallery/lines_bars_and_markers/markevery_demo",
+          "matplotlib:gallery/lines_bars_and_markers/multicolored_line",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.axline",
+          "matplotlib:api/collections_api",
+          "matplotlib:gallery/lines_bars_and_markers/simple_plot",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+          "matplotlib:api/path_api",
+          "matplotlib:gallery/lines_bars_and_markers/step_demo"
+        ],
+        "first_relevant_rank_at_10": 5,
+        "rr_at_10": 0.2,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:67562627": {
+        "top_pages": [
+          "matplotlib:tutorials/pyplot",
+          "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+          "matplotlib:api/collections_api",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:gallery/lines_bars_and_markers/linestyles",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:tutorials/artists",
+          "matplotlib:gallery/text_labels_and_annotations/legend_demo",
+          "matplotlib:gallery/lines_bars_and_markers/multicolored_line",
+          "matplotlib:users/explain/artists/color_cycle"
+        ],
+        "first_relevant_rank_at_10": 10,
+        "rr_at_10": 0.1,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:67853067": {
+        "top_pages": [
+          "matplotlib:gallery/color/color_sequences",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.scatter",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.scatter",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.show",
+          "matplotlib:gallery/subplots_axes_and_figures/two_scales",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_title",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplots",
+          "matplotlib:gallery/lines_bars_and_markers/multicolored_line",
+          "matplotlib:api/_as_gen/matplotlib.colors.to_rgba_array"
+        ],
+        "first_relevant_rank_at_10": 9,
+        "rr_at_10": 0.1111111111111111,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.5,
+        "missing_targets": []
+      },
+      "stackoverflow:68618634": {
+        "top_pages": [
+          "matplotlib:gallery/mplot3d/quiver3d",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.quiver",
+          "matplotlib:users/explain/artists/transforms_tutorial",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.matshow",
+          "matplotlib:gallery/spines/centered_spines_with_arrows",
+          "matplotlib:tutorials/pyplot",
+          "matplotlib:gallery/axisartist/demo_parasite_axes2",
+          "matplotlib:gallery/mplot3d/mixed_subplots",
+          "matplotlib:gallery/axisartist/demo_axisline_style",
+          "matplotlib:gallery/event_handling/lasso_demo"
+        ],
+        "first_relevant_rank_at_10": 2,
+        "rr_at_10": 0.5,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:68639538": {
+        "top_pages": [
+          "matplotlib:users/explain/customizing",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:users/explain/text/text_intro",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.show",
+          "matplotlib:gallery/pie_and_polar_charts/pie_features",
+          "matplotlib:gallery/lines_bars_and_markers/bar_stacked",
+          "matplotlib:gallery/text_labels_and_annotations/legend_demo",
+          "matplotlib:gallery/lines_bars_and_markers/barchart",
+          "matplotlib:api/figure_api",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplots"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:68811482": {
+        "top_pages": [
+          "matplotlib:api/path_api",
+          "matplotlib:api/cbook_api",
+          "matplotlib:gallery/images_contours_and_fields/irregulardatagrid",
+          "matplotlib:gallery/lines_bars_and_markers/fill_between_demo",
+          "matplotlib:api/prev_api_changes/api_changes_0.99",
+          "matplotlib:gallery/lines_bars_and_markers/multicolored_line",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:gallery/misc/customize_rc",
+          "matplotlib:gallery/images_contours_and_fields/interpolation_methods",
+          "matplotlib:users/explain/toolkits/mplot3d"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:68834194": {
+        "top_pages": [
+          "matplotlib:gallery/images_contours_and_fields/image_antialiasing",
+          "matplotlib:gallery/scales/log_demo",
+          "matplotlib:api/prev_api_changes/api_changes_3.7.0",
+          "matplotlib:gallery/statistics/violinplot",
+          "matplotlib:api/collections_api",
+          "matplotlib:gallery/misc/findobj_demo",
+          "matplotlib:gallery/text_labels_and_annotations/unicode_minus",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.errorbar",
+          "matplotlib:api/text_api"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:68981242": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.bar",
+          "matplotlib:users/explain/toolkits/mplot3d",
+          "matplotlib:gallery/lines_bars_and_markers/bar_label_demo",
+          "matplotlib:gallery/lines_bars_and_markers/bar_stacked",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.bar_label",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar_label",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.hist",
+          "matplotlib:gallery/lines_bars_and_markers/barh",
+          "matplotlib:gallery/units/bar_demo2"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:69409099": {
+        "top_pages": [
+          "matplotlib:api/colorbar_api",
+          "matplotlib:gallery/images_contours_and_fields/image_annotated_heatmap",
+          "matplotlib:users/explain/colors/colorbar_only",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:users/explain/colors/colormapnorms",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.colorbar",
+          "matplotlib:users/explain/toolkits/axes_grid",
+          "matplotlib:users/explain/axes/constrainedlayout_guide",
+          "matplotlib:api/figure_api",
+          "matplotlib:gallery/pie_and_polar_charts/bar_of_pie"
+        ],
+        "first_relevant_rank_at_10": 6,
+        "rr_at_10": 0.16666666666666666,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:69707509": {
+        "top_pages": [
+          "matplotlib:users/explain/colors/colormapnorms",
+          "matplotlib:users/explain/colors/colorbar_only",
+          "matplotlib:users/explain/colors/colors",
+          "matplotlib:api/colorbar_api",
+          "matplotlib:users/explain/colors/colormaps",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.colorbar",
+          "matplotlib:gallery/images_contours_and_fields/multi_image",
+          "matplotlib:gallery/color/color_cycle_default",
+          "matplotlib:api/cm_api"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:69811249": {
+        "top_pages": [
+          "matplotlib:api/figure_api",
+          "matplotlib:users/explain/text/text_intro",
+          "matplotlib:api/text_api",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.text",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.axhline",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.suptitle",
+          "matplotlib:gallery/text_labels_and_annotations/autowrap",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.text",
+          "matplotlib:api/table_api",
+          "matplotlib:users/explain/artists/transforms_tutorial"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:70754841": {
+        "top_pages": [
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:api/figure_api",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.colorbar",
+          "matplotlib:users/explain/toolkits/axes_grid",
+          "matplotlib:users/explain/colors/colorbar_only",
+          "matplotlib:gallery/images_contours_and_fields/contour_demo",
+          "matplotlib:api/colorbar_api",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.barbs",
+          "matplotlib:users/explain/axes/constrainedlayout_guide",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.show"
+        ],
+        "first_relevant_rank_at_10": 3,
+        "rr_at_10": 0.3333333333333333,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:70781940": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.contains_point",
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:tutorials/pyplot",
+          "matplotlib:gallery/specialty_plots/hinton_demo",
+          "matplotlib:api/figure_api",
+          "matplotlib:gallery/subplots_axes_and_figures/multiple_figs_demo",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:users/explain/artists/transforms_tutorial",
+          "matplotlib:api/path_api",
+          "matplotlib:users/explain/figure/figure_intro"
+        ],
+        "first_relevant_rank_at_10": 7,
+        "rr_at_10": 0.14285714285714285,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.5,
+        "missing_targets": []
+      },
+      "stackoverflow:70859757": {
+        "top_pages": [
+          "matplotlib:api/_as_gen/matplotlib.pyplot.bar_label",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar_label",
+          "matplotlib:gallery/lines_bars_and_markers/hat_graph",
+          "matplotlib:gallery/pie_and_polar_charts/bar_of_pie",
+          "matplotlib:gallery/lines_bars_and_markers/barh",
+          "matplotlib:gallery/lines_bars_and_markers/bar_label_demo",
+          "matplotlib:api/colorbar_api",
+          "matplotlib:gallery/lines_bars_and_markers/barchart",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.bar",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.bar"
+        ],
+        "first_relevant_rank_at_10": 2,
+        "rr_at_10": 0.5,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:71328907": {
+        "top_pages": [
+          "matplotlib:gallery/widgets/slider_demo",
+          "matplotlib:api/_as_gen/matplotlib.axis.Axis.clear",
+          "matplotlib:gallery/specialty_plots/hinton_demo",
+          "matplotlib:gallery/event_handling/lasso_demo",
+          "matplotlib:api/sphinxext_plot_directive_api",
+          "matplotlib:gallery/subplots_axes_and_figures/invert_axes",
+          "matplotlib:api/collections_api",
+          "matplotlib:users/explain/artists/transforms_tutorial",
+          "matplotlib:api/widgets_api",
+          "matplotlib:api/backend_bases_api"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:73632991": {
+        "top_pages": [
+          "matplotlib:users/explain/quick_start",
+          "matplotlib:gallery/pie_and_polar_charts/pie_features",
+          "matplotlib:users/explain/artists/transforms_tutorial",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.plot",
+          "matplotlib:gallery/lines_bars_and_markers/hat_graph",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.legend",
+          "matplotlib:users/explain/axes/axes_units",
+          "matplotlib:api/figure_api",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.matshow",
+          "matplotlib:api/cbook_api"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:74028676": {
+        "top_pages": [
+          "matplotlib:api/figure_api",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplot",
+          "matplotlib:users/explain/artists/transforms_tutorial",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplots_adjust",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.figure",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.subplot_mosaic",
+          "matplotlib:gallery/mplot3d/projections",
+          "matplotlib:api/axes_api",
+          "matplotlib:users/explain/axes/arranging_axes",
+          "matplotlib:users/explain/quick_start"
+        ],
+        "first_relevant_rank_at_10": 9,
+        "rr_at_10": 0.1111111111111111,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:75207298": {
+        "top_pages": [
+          "matplotlib:api/path_api",
+          "matplotlib:api/_as_gen/matplotlib.patches.Arc",
+          "matplotlib:api/_as_gen/matplotlib.lines.Line2D",
+          "matplotlib:api/collections_api",
+          "matplotlib:users/explain/artists/paths",
+          "matplotlib:api/_enums_api",
+          "matplotlib:gallery/shapes_and_collections/line_collection",
+          "matplotlib:api/toolkits/mplot3d/view_angles",
+          "matplotlib:gallery/pie_and_polar_charts/bar_of_pie",
+          "matplotlib:users/explain/text/annotations"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:75275130": {
+        "top_pages": [
+          "matplotlib:gallery/mplot3d/scatter3d",
+          "matplotlib:plot_types/3D/stem3d",
+          "matplotlib:gallery/subplots_axes_and_figures/axis_labels_demo",
+          "matplotlib:gallery/text_labels_and_annotations/align_ylabels",
+          "matplotlib:gallery/mplot3d/errorbar3d",
+          "matplotlib:users/explain/text/text_intro",
+          "matplotlib:plot_types/3D/trisurf3d_simple",
+          "matplotlib:gallery/subplots_axes_and_figures/subfigures",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.set_xlabel",
+          "matplotlib:api/figure_api"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      },
+      "stackoverflow:76901874": {
+        "top_pages": [
+          "matplotlib:api/figure_api",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.figure",
+          "matplotlib:api/_as_gen/matplotlib.figure.Figure.tight_layout",
+          "matplotlib:api/_as_gen/matplotlib.pyplot.tight_layout",
+          "matplotlib:users/explain/axes/constrainedlayout_guide",
+          "matplotlib:gallery/subplots_axes_and_figures/demo_tight_layout",
+          "matplotlib:api/_as_gen/matplotlib.patches.Patch",
+          "matplotlib:api/collections_api",
+          "matplotlib:users/explain/figure/figure_intro",
+          "matplotlib:users/prev_whats_new/whats_new_2.2"
+        ],
+        "first_relevant_rank_at_10": 5,
+        "rr_at_10": 0.2,
+        "hit_at_5": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "missing_targets": []
+      },
+      "stackoverflow:78886886": {
+        "top_pages": [
+          "matplotlib:gallery/subplots_axes_and_figures/two_scales",
+          "matplotlib:api/axes_api",
+          "matplotlib:api/collections_api",
+          "matplotlib:gallery/text_labels_and_annotations/align_ylabels",
+          "matplotlib:users/explain/toolkits/axes_grid",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.twinx",
+          "matplotlib:users/prev_whats_new/whats_new_2.2",
+          "matplotlib:api/figure_api",
+          "matplotlib:api/_as_gen/matplotlib.axes.Axes.axvline",
+          "matplotlib:gallery/showcase/integral"
+        ],
+        "first_relevant_rank_at_10": null,
+        "rr_at_10": 0.0,
+        "hit_at_5": 0.0,
+        "recall_at_5": 0.0,
+        "recall_at_10": 0.0,
+        "missing_targets": []
+      }
+    },
+    "metrics_by_question": {
+      "blender:226777": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:248064": {
+        "MRR@10": 0.3333333333333333,
+        "Hit@5": 1.0,
+        "Recall@5": 0.5,
+        "Recall@10": 0.5
+      },
+      "blender:253620": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:264857": {
+        "MRR@10": 1.0,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "blender:274485": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:296524": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:296762": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:299561": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:299840": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:302193": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:313966": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:314290": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:318158": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:318551": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "blender:329451": {
+        "MRR@10": 1.0,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "blender:332338": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "gis:387985": {
+        "MRR@10": 1.0,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "gis:415645": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "gis:422426": {
+        "MRR@10": 1.0,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "gis:423496": {
+        "MRR@10": 0.14285714285714285,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 1.0
+      },
+      "gis:437970": {
+        "MRR@10": 1.0,
+        "Hit@5": 1.0,
+        "Recall@5": 0.5,
+        "Recall@10": 1.0
+      },
+      "gis:443855": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "gis:473945": {
+        "MRR@10": 0.1111111111111111,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:65541863": {
+        "MRR@10": 0.125,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:65552368": {
+        "MRR@10": 1.0,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:65781401": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:65860572": {
+        "MRR@10": 0.5,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:66579313": {
+        "MRR@10": 0.3333333333333333,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:67023749": {
+        "MRR@10": 0.14285714285714285,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.5
+      },
+      "stackoverflow:67074374": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:67203338": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:67235997": {
+        "MRR@10": 0.2,
+        "Hit@5": 1.0,
+        "Recall@5": 0.5,
+        "Recall@10": 0.5
+      },
+      "stackoverflow:67372177": {
+        "MRR@10": 0.2,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:67562627": {
+        "MRR@10": 0.1,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:67853067": {
+        "MRR@10": 0.1111111111111111,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.5
+      },
+      "stackoverflow:68618634": {
+        "MRR@10": 0.5,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:68639538": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:68811482": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:68834194": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:68981242": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:69409099": {
+        "MRR@10": 0.16666666666666666,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:69707509": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:69811249": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:70754841": {
+        "MRR@10": 0.3333333333333333,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:70781940": {
+        "MRR@10": 0.14285714285714285,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.5
+      },
+      "stackoverflow:70859757": {
+        "MRR@10": 0.5,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:71328907": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:73632991": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:74028676": {
+        "MRR@10": 0.1111111111111111,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:75207298": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:75275130": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      },
+      "stackoverflow:76901874": {
+        "MRR@10": 0.2,
+        "Hit@5": 1.0,
+        "Recall@5": 1.0,
+        "Recall@10": 1.0
+      },
+      "stackoverflow:78886886": {
+        "MRR@10": 0.0,
+        "Hit@5": 0.0,
+        "Recall@5": 0.0,
+        "Recall@10": 0.0
+      }
+    }
+  }
+}
