@@ -1,6 +1,6 @@
 # Генерация ответов в RAG и проверка кода
 
-Проверили, как выбор документации влияет на качество кода в ответах Qwen3-8B. [Ноутбук](RAG.ipynb) содержит весь ход исследования, от пилота на трёх доменах до сравнения пяти режимов на Matplotlib.
+В [ноутбуке](matplotlib_code_generation.ipynb) сравнили пять режимов генерации кода для Matplotlib, оценили влияние retrieval и разобрали три примера. [Промежуточные эксперименты](results/history/) сохранены отдельно.
 
 ## Результаты
 
@@ -9,7 +9,7 @@
 | Контекст | Успехи | pass@1 | Разница с ответом без контекста, п.п. | 95% ДИ, п.п. |
 |---|---:|---:|---:|---:|
 | Без документации | 46/250 | 18,4% | — | — |
-| BM25 | 53/250 | 21,2% | +2,8 | −3,6…+10,4 |
+| BM25 | 53/250 | 21,2% | +2,8 | −3,6…+10,0 |
 | BGE | 58/250 | 23,2% | +4,8 | −3,2…+13,2 |
 | Hybrid | 53/250 | 21,2% | +2,8 | −4,8…+10,4 |
 | Oracle | 76/250 | 30,4% | +12,0 | +2,8…+21,2 |
@@ -31,16 +31,16 @@
 
 ## Воспроизведение
 
-Команды выполняются из корня репозитория. [Ноутбук](RAG.ipynb) читает [историю экспериментов](results/history/) и [итоговые таблицы](results/final/). Для просмотра достаточно сохранённых выводов. Для повторного выполнения нужны Python 3.12, Jupyter, pandas, NumPy и beautifulsoup4.
+Команды выполняются из корня репозитория. Для просмотра достаточно сохранённых выводов. Ноутбук пересчитывает pass@1 и доверительные интервалы по [оценкам ответов](results/final/per-answer.csv). Для запуска нужны Python 3.12, Jupyter, pandas и NumPy.
 
 ```bash
 python -m venv .venv-notebook
-.venv-notebook/bin/python -m pip install jupyterlab pandas numpy beautifulsoup4
+.venv-notebook/bin/python -m pip install jupyterlab pandas numpy
 .venv-notebook/bin/python rag-answer-generation/scripts/benchmark.py
-.venv-notebook/bin/jupyter lab rag-answer-generation/RAG.ipynb
+.venv-notebook/bin/jupyter lab rag-answer-generation/matplotlib_code_generation.ipynb
 ```
 
-Скрипт восстанавливает 1 250 запросов из [250 шаблонов](data/templates.jsonl.gz) и [параметров запуска](results/final/plan.json). Он сверяет идентификаторы, извлечение кода из [ответов](results/final/answers.jsonl.gz), метрики поиска и парные сравнения по сохранённым оценкам. Запуск модели и исполнение ответов отключены по умолчанию. В `results/history/` для каждого этапа собраны только данные, используемые в ноутбуке.
+Скрипт восстанавливает 1 250 запросов из [250 шаблонов](data/templates.jsonl.gz) и [параметров запуска](results/final/plan.json). Он сверяет идентификаторы, извлечение кода из [ответов](results/final/answers.jsonl.gz), метрики поиска и парные сравнения по сохранённым оценкам. Запуск модели и исполнение ответов отключены по умолчанию.
 
 ### Локальный запуск модели
 
