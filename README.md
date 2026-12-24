@@ -347,3 +347,223 @@ Knowledge Base
 > **описание технической проблемы → поиск документации + поиск похожих инцидентов + поиск runbook'ов → анализ найденных источников → диагностическая рекомендация**
 
 Это делает проект близким к реальным задачам **DevOps, SRE и технической поддержки** и оставляет возможность в дальнейшем развить его в самостоятельный B2B-продукт.
+---
+
+## Backend CP4
+
+Ответственный: Нурсултан Кужагалиев.
+
+Backend Incident Copilot реализуется на FastAPI с разделением
+на Domain, Application, Infrastructure и Presentation.
+
+### Требования
+
+- Python 3.12
+- Docker
+- Docker Compose
+
+### Быстрый запуск
+
+```bash
+python3.12 scripts/create_cp4_env.py
+
+docker compose up --build -d \
+    --wait \
+    --wait-timeout 120
+```
+
+Swagger UI:
+
+http://localhost:8000/docs
+
+ReDoc:
+
+http://localhost:8000/redoc
+
+### Переменные окружения
+
+| Переменная | Назначение |
+|---|---|
+| APP_NAME | Название приложения |
+| APP_VERSION | Версия приложения |
+| DATABASE_URL | Строка подключения SQLAlchemy |
+| POSTGRES_USER | Пользователь PostgreSQL |
+| POSTGRES_PASSWORD | Пароль PostgreSQL |
+| POSTGRES_DB | Название базы |
+| JWT_SECRET_KEY | Секретный ключ JWT |
+| JWT_ISSUER | Издатель JWT |
+| JWT_AUDIENCE | Получатель JWT |
+| ACCESS_TOKEN_EXPIRE_MINUTES | Время действия токена |
+| ALLOW_DEVELOPMENT_STORAGE | Разрешение временного адаптера |
+
+Файл `.env` генерируется локально и не отправляется в Git.
+
+### API
+
+| Метод | Маршрут | Доступ |
+|---|---|---|
+| POST | /auth/register | Public |
+| POST | /auth/token | Public |
+| GET | /info | Public |
+| GET | /live | Public |
+| GET | /health | Public |
+
+### Регистрация
+
+```bash
+curl -X POST http://localhost:8000/auth/register \
+    -H "Content-Type: application/json" \
+    -d '{
+        "username": "nursultan",
+        "password": "ExamplePassword123"
+    }'
+```
+
+### Получение токена
+
+```bash
+curl -X POST http://localhost:8000/auth/token \
+    -H "Content-Type: application/x-www-form-urlencoded" \
+    --data-urlencode "username=nursultan" \
+    --data-urlencode "password=ExamplePassword123"
+```
+
+JWT передается в защищенные маршруты через заголовок
+Authorization со схемой Bearer.
+
+### Проверки состояния
+
+GET /live проверяет доступность HTTP-приложения.
+
+GET /health проверяет готовность базы данных, основного
+поискового пайплайна и индексов.
+
+До интеграции retrieval-компонентов GET /health возвращает
+HTTP 503, при этом GET /live возвращает HTTP 200.
+
+### Локальная разработка
+
+```bash
+python3.12 -m venv .venv
+
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+
+python -m pip install -r requirements-dev.txt
+```
+
+Запуск PostgreSQL:
+
+```bash
+docker compose up -d --wait db
+```
+
+Запуск API без Docker-контейнера:
+
+```bash
+PYTHONPATH=src python -m uvicorn \
+    incident_copilot.main:create_app \
+    --factory \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --reload
+```
+
+Перед локальным запуском необходимо остановить контейнер api,
+если он уже использует порт 8000.
+
+### Форматирование
+
+```bash
+python -m black \
+    src/incident_copilot \
+    tests/incident_copilot \
+    scripts/create_cp4_env.py \
+    scripts/smoke_cp4.py
+```
+
+### Проверки качества
+
+```bash
+python -m black --check \
+    src/incident_copilot \
+    tests/incident_copilot \
+    scripts/create_cp4_env.py \
+    scripts/smoke_cp4.py
+```
+
+```bash
+python -m ruff check \
+    src/incident_copilot \
+    tests/incident_copilot \
+    scripts/create_cp4_env.py \
+    scripts/smoke_cp4.py
+```
+
+```bash
+python -m mypy src/incident_copilot
+```
+
+### Тестирование и покрытие
+
+```bash
+python -m pytest tests/incident_copilot \
+    --cov=incident_copilot \
+    --cov-branch \
+    --cov-report=term-missing \
+    --cov-report=html \
+    --cov-report=xml \
+    --cov-fail-under=90
+```
+
+Минимальный порог покрытия нового backend-пакета: 90%.
+
+Исследовательские тесты запускаются отдельно с ML-зависимостями.
+
+### CI/CD
+
+GitHub Actions автоматически выполняет:
+
+- Black;
+- Ruff;
+- Mypy;
+- Pytest;
+- проверку branch coverage не менее 90%;
+- сборку Docker-образа;
+- регистрацию и авторизацию через запущенные контейнеры;
+- проверку сохранения данных PostgreSQL после пересоздания
+  контейнеров.
+
+При успешном push в main проверенный Docker-образ
+публикуется в GitHub Container Registry с тегом cp4-dev
+и тегом, содержащим SHA коммита.
+
+### Остановка
+
+```bash
+docker compose down
+```
+
+Данные PostgreSQL сохраняются в Docker volume.
+
+### Ограничения автономной версии
+
+Текущий backend использует временный адаптер cp4_dev_users
+для самостоятельной разработки и тестирования авторизации.
+
+Адаптер не является окончательной схемой базы данных
+проекта и не должен использоваться для production-данных.
+
+При интеграции необходимо:
+
+- Подключить общий UserRepository, реализованный Раушаном.
+- Подключить согласованные миграции Alembic.
+- Подключить поисковые пайплайны Никиты и Александра.
+- Подключить реальную проверку готовности поиска.
+- Расширить интеграционные тесты на сценарий forward/history/stats.
+- Пересмотреть Dockerfile и Compose для полного ML-сервиса.
+
+Для публичного развертывания также необходимы HTTPS,
+ограничение частоты запросов аутентификации и отдельная
+проверка безопасности.
