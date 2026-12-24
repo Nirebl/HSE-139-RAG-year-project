@@ -224,6 +224,8 @@ def test_live_info_and_not_ready_with_empty_search_registry(settings):
         assert info["name"] == "Incident Copilot"
         assert info["domains"] == []
         assert info["default_pipeline"] is None
+        assert info["model"] is None
+        assert info["pipelines"] == []
         assert client.get("/models").json() == {
             "default_pipeline": None,
             "pipelines": [],

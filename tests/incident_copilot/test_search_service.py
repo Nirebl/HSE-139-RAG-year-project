@@ -54,7 +54,8 @@ def make_service(bm25: PageSearcher, bge: PageSearcher | None = None) -> SearchS
     searchers: dict[tuple[ComponentId, str], PageSearcher] = {("bm25", DOMAIN): bm25}
     if bge is not None:
         searchers[("bge", DOMAIN)] = bge
-    return SearchService(SearchRegistry(load_search_configuration(), searchers))
+    config = load_search_configuration().model_copy(update={"default_pipeline": "bm25"})
+    return SearchService(SearchRegistry(config, searchers))
 
 
 @pytest.mark.parametrize("pipeline_id", [None, "bm25", "bge"])

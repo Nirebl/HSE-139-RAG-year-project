@@ -137,7 +137,7 @@ def test_configured_pipelines_are_visible_without_ready_indexes(client):
     assert (
         catalogue["default_pipeline"]
         == client.get("/info").json()["default_pipeline"]
-        == "bm25"
+        == "hybrid"
     )
     assert [entry["id"] for entry in catalogue["pipelines"]] == [
         "bm25",
@@ -150,7 +150,12 @@ def test_configured_pipelines_are_visible_without_ready_indexes(client):
         assert entry["description"]
         assert entry["domains"] == list(DOMAINS)
         assert entry["ready"] is False
-    assert client.get("/info").json()["domains"] == list(DOMAINS)
+    info = client.get("/info").json()
+    assert info["domains"] == list(DOMAINS)
+    assert info["model"]["id"] == "BAAI/bge-small-en-v1.5"
+    assert "semantic search" in info["model"]["role"]
+    assert "ranked list" in info["prediction"]
+    assert info["pipelines"] == catalogue["pipelines"]
 
     health = client.get("/health")
     assert health.status_code == 503
@@ -176,12 +181,17 @@ def test_models_and_health_report_ready_search(search_client, searchers):
     assert all(not searcher.calls for searcher in searchers)
 
 
-def test_forward_selects_default_and_serializes_exact_results(
-    search_client, headers, searchers
+@pytest.mark.parametrize("pipeline_id", ["bm25", "bge"])
+def test_forward_selects_single_method_and_serializes_exact_results(
+    search_client, headers, searchers, pipeline_id
 ):
     response = search_client.post(
         "/forward",
-        json={"query": f"  {QUERY}\n", "domain": " matplotlib "},
+        json={
+            "query": f"  {QUERY}\n",
+            "domain": " matplotlib ",
+            "pipeline_id": pipeline_id,
+        },
         headers=headers,
     )
 
@@ -189,7 +199,7 @@ def test_forward_selects_default_and_serializes_exact_results(
     assert response.json() == {
         **BODY,
         "top_k": 5,
-        "pipeline_id": "bm25",
+        "pipeline_id": pipeline_id,
         "pipeline_version": "1",
         "snapshot_id": SNAPSHOT,
         "results": [
@@ -203,9 +213,9 @@ def test_forward_selects_default_and_serializes_exact_results(
             }
         ],
     }
-    bm25, bge = searchers
-    assert bm25.calls == [(QUERY, "matplotlib", 5)]
-    assert bge.calls == []
+    selected, other = searchers if pipeline_id == "bm25" else reversed(searchers)
+    assert selected.calls == [(QUERY, "matplotlib", 5)]
+    assert other.calls == []
     resources = search_client.app.state.resources
     resources.history.return_value.add.assert_called_once()
     history = resources.history.return_value.add.call_args.kwargs.copy()
@@ -215,8 +225,9 @@ def test_forward_selects_default_and_serializes_exact_results(
     assert history == response.json()
 
 
-def test_forward_selects_explicit_hybrid(
-    search_client, headers, searchers, monkeypatch
+@pytest.mark.parametrize("selection", [{}, {"pipeline_id": " hybrid ", "top_k": 1}])
+def test_forward_selects_hybrid_by_default_or_explicitly(
+    search_client, headers, searchers, monkeypatch, selection
 ):
     clock = iter([1_000_000, 3_500_000])
     monkeypatch.setattr(
@@ -224,14 +235,14 @@ def test_forward_selects_explicit_hybrid(
     )
     response = search_client.post(
         "/forward",
-        json={**BODY, "pipeline_id": " hybrid ", "top_k": 1},
+        json={**BODY, **selection},
         headers=headers,
     )
 
     assert response.status_code == 200
     result = response.json()
     assert result["pipeline_id"] == "hybrid"
-    assert result["top_k"] == 1
+    assert result["top_k"] == selection.get("top_k", 5)
     assert result["results"][0]["score"] == pytest.approx(2 / 61)
     assert all(searcher.calls == [(QUERY, "matplotlib", 50)] for searcher in searchers)
     resources = search_client.app.state.resources
@@ -373,6 +384,39 @@ def test_forward_returns_503_with_empty_registry(settings):
     assert response.json() == {"detail": "search_unavailable"}
 
 
+def test_missing_bge_requires_explicit_bm25(settings, searchers):
+    bm25, _ = searchers
+    registry = SearchRegistry(
+        load_search_configuration(), {("bm25", domain): bm25 for domain in DOMAINS}
+    )
+    with TestClient(app_with_registry(settings, registry)) as client:
+        assert client.get("/live").status_code == 200
+        assert client.get("/health").status_code == 503
+        pipelines = client.get("/info").json()["pipelines"]
+        assert pipelines == client.get("/models").json()["pipelines"]
+        assert {p["id"]: p["ready"] for p in pipelines} == {
+            "bm25": True,
+            "bge": False,
+            "hybrid": False,
+        }
+        headers = authenticate(client)
+        for body in (
+            BODY,
+            {**BODY, "pipeline_id": "bge"},
+            {**BODY, "pipeline_id": "hybrid"},
+        ):
+            response = client.post("/forward", json=body, headers=headers)
+            assert response.status_code == 503
+            assert response.json() == {"detail": "search_unavailable"}
+        assert not bm25.calls
+        response = client.post(
+            "/forward", json={**BODY, "pipeline_id": "bm25"}, headers=headers
+        )
+        assert response.status_code == 200
+        assert response.json()["pipeline_id"] == "bm25"
+        assert bm25.calls == [(QUERY, "matplotlib", 5)]
+
+
 def test_partially_available_pipeline_can_search_a_loaded_domain(settings, searchers):
     bm25, bge = searchers
     registry = SearchRegistry(
@@ -385,8 +429,11 @@ def test_partially_available_pipeline_can_search_a_loaded_domain(settings, searc
             for entry in client.get("/models").json()["pipelines"]
         }
         assert catalogue == {"bm25": True, "bge": False, "hybrid": False}
-        assert client.get("/health").status_code == 200
+        assert client.get("/health").status_code == 503
         headers = authenticate(client)
+        response = client.post("/forward", json=BODY, headers=headers)
+        assert response.status_code == 200
+        assert response.json()["pipeline_id"] == "hybrid"
         for domain, status in [("qgis", 503), ("matplotlib", 200)]:
             response = client.post(
                 "/forward",
@@ -395,14 +442,14 @@ def test_partially_available_pipeline_can_search_a_loaded_domain(settings, searc
             )
             assert response.status_code == status
 
-    assert bm25.calls == []
-    assert bge.calls == [(QUERY, "matplotlib", 5)]
+    assert bm25.calls == [(QUERY, "matplotlib", 50)]
+    assert bge.calls == [(QUERY, "matplotlib", 50), (QUERY, "matplotlib", 5)]
 
 
 def test_forward_uses_search_limits_from_the_injected_registry(settings, searchers):
     bm25, _ = searchers
     config = load_search_configuration().model_copy(
-        update={"default_top_k": 2, "max_top_k": 3}
+        update={"default_pipeline": "bm25", "default_top_k": 2, "max_top_k": 3}
     )
     registry = SearchRegistry(config, {("bm25", "matplotlib"): bm25})
     with TestClient(app_with_registry(settings, registry)) as client:
@@ -549,7 +596,7 @@ def test_search_factory_runs_once_per_lifespan_and_releases_resources(
     resources = partial(database_resources, search_factory=search_factory)
     with TestClient(create_app(settings, resources)) as client:
         assert client.get("/models").json()["pipelines"][0]["ready"] is True
-        assert client.get("/info").json()["default_pipeline"] == "bm25"
+        assert client.get("/info").json()["default_pipeline"] == "hybrid"
         assert events == ["started"]
     assert events == ["started", "closed"]
 
@@ -563,7 +610,7 @@ def test_startup_outage_preserves_liveness_and_catalogue(settings):
         assert client.get("/live").status_code == 200
         assert client.get("/health").status_code == 503
         catalogue = client.get("/models").json()
-        assert catalogue["default_pipeline"] == "bm25"
+        assert catalogue["default_pipeline"] == "hybrid"
         assert all(not entry["ready"] for entry in catalogue["pipelines"])
 
 

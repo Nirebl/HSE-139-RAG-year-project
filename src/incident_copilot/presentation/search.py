@@ -76,8 +76,7 @@ class ForwardRequest(BaseModel):
         return value
 
 
-@router.get("/models", summary="List configured search pipelines and readiness")
-def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
+def pipeline_catalogue(resources: Resources) -> ModelsResponse:
     registry = resources.search_registry
     if registry is None:
         return ModelsResponse(default_pipeline=None, pipelines=())
@@ -94,6 +93,11 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
             for pipeline in registry.configuration.pipelines
         ),
     )
+
+
+@router.get("/models", summary="List configured search pipelines and readiness")
+def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
+    return pipeline_catalogue(resources)
 
 
 @router.post(

@@ -99,10 +99,10 @@ def test_cache_order_reuse_corruption_and_invalidation(tmp_path, corpus, encode)
 def test_missing_weights_preserve_bm25(tmp_path, corpus, monkeypatch):
     monkeypatch.setattr(factory, "FrozenBGE", Mock(side_effect=FileNotFoundError()))
     with factory.load_search(tmp_path) as registry:
-        assert registry.status().indexes_ready
+        assert not registry.status().indexes_ready
         service = SearchService(registry)
-        assert service.search(SearchRequest("first", "blender", 1)).results
-        for pipeline in ("bge", "hybrid"):
+        assert service.search(SearchRequest("first", "blender", 1, "bm25")).results
+        for pipeline in (None, "bge", "hybrid"):
             with pytest.raises(SearchUnavailable):
                 service.search(SearchRequest("first", "blender", 1, pipeline))
 
@@ -155,7 +155,11 @@ def test_index_reuse_in_app(tmp_path, corpus, encode, settings, monkeypatch):
         update={"allow_development_storage": False, "search_enabled": True}
     )
     with TestClient(main.create_app(config)) as client:
-        assert all(p["ready"] for p in client.get("/models").json()["pipelines"])
+        catalogue = client.get("/models").json()
+        assert all(p["ready"] for p in catalogue["pipelines"])
+        info = client.get("/info").json()
+        assert info["model"]["id"] == corpus["baselines"]["bge"]["model_id"]
+        assert info["pipelines"] == catalogue["pipelines"]
         assert encode.call_count == len(corpus["corpora_sha256"])
         encode.reset_mock()
         service = SearchService(client.app.state.resources.search_registry)
@@ -168,5 +172,11 @@ def test_index_reuse_in_app(tmp_path, corpus, encode, settings, monkeypatch):
     encode.reset_mock()
     disabled = config.model_copy(update={"search_enabled": False})
     with TestClient(main.create_app(disabled)) as client:
-        assert not any(p["ready"] for p in client.get("/models").json()["pipelines"])
+        catalogue = client.get("/models").json()
+        assert not any(p["ready"] for p in catalogue["pipelines"])
+        info = client.get("/info").json()
+        assert info["model"]["id"] == corpus["baselines"]["bge"]["model_id"]
+        assert info["pipelines"] == catalogue["pipelines"]
+        assert client.get("/live").status_code == 200
+        assert client.get("/health").status_code == 503
         encode.assert_not_called()

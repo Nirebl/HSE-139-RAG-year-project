@@ -17,9 +17,7 @@ from incident_copilot.infrastructure.database.history import SqlHistoryRepositor
 from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
 from incident_copilot.infrastructure.database.users import SqlUserRepository
 from incident_copilot.infrastructure.dev_store import DevBase, DevUserRepository
-from incident_copilot.infrastructure.search_configuration import (
-    load_search_configuration,
-)
+from incident_copilot.infrastructure.retrieval.factory import configured_registry
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +56,7 @@ def development_resources(settings: Settings) -> Iterator[Resources]:
         yield Resources(
             session_factory=sessionmaker(engine),
             users=DevUserRepository,
-            search_registry=SearchRegistry(load_search_configuration()),
+            search_registry=configured_registry(),
         )
 
     finally:
@@ -76,12 +74,15 @@ def database_resources(
 
     try:
         with ExitStack() as stack:
-            registry = SearchRegistry(load_search_configuration())
+            registry = None
             if search_factory is not None:
                 try:
                     registry = stack.enter_context(search_factory())
                 except SearchUnavailable:
                     logger.warning("Search resources unavailable at startup")
+
+            if registry is None:
+                registry = configured_registry()
 
             yield Resources(
                 session_factory=sessionmaker(engine),

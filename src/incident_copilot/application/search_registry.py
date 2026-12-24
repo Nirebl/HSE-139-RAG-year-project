@@ -16,9 +16,11 @@ class SearchRegistry:
         configuration: SearchConfiguration,
         searchers: Mapping[tuple[ComponentId, str], PageSearcher] | None = None,
         *,
+        bge_model_id: str | None = None,
         index_ready: Callable[[ComponentId, str], bool] | None = None,
     ) -> None:
         self.configuration = configuration
+        self.bge_model_id = bge_model_id
         self._pipelines = {
             pipeline.id: pipeline for pipeline in configuration.pipelines
         }

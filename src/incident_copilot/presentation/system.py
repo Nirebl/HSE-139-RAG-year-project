@@ -6,9 +6,15 @@ from pydantic import BaseModel
 from incident_copilot.application.interfaces import UserRepository
 from incident_copilot.config import Settings
 from incident_copilot.presentation.dependencies import get_resources, get_users
+from incident_copilot.presentation.search import PipelineResponse, pipeline_catalogue
 from incident_copilot.runtime import Resources
 
 router = APIRouter(tags=["System"])
+
+
+class ModelInfo(BaseModel):
+    id: str
+    role: str
 
 
 class InfoResponse(BaseModel):
@@ -17,6 +23,9 @@ class InfoResponse(BaseModel):
     description: str
     domains: tuple[str, ...]
     default_pipeline: str | None
+    prediction: str
+    model: ModelInfo | None
+    pipelines: tuple[PipelineResponse, ...]
 
 
 class LiveResponse(BaseModel):
@@ -46,6 +55,13 @@ def info(
 ) -> InfoResponse:
     settings = cast(Settings, request.app.state.settings)
     search = resources.search_status()
+    registry = resources.search_registry
+    model = None
+    if registry is not None and registry.bge_model_id is not None:
+        model = ModelInfo(
+            id=registry.bge_model_id,
+            role="Encodes queries and documentation passages for semantic search.",
+        )
 
     return InfoResponse(
         name=settings.app_name,
@@ -53,6 +69,9 @@ def info(
         description="Technical documentation retrieval service",
         domains=search.domains,
         default_pipeline=search.default_pipeline,
+        prediction="A ranked list of documentation pages matching the query.",
+        model=model,
+        pipelines=pipeline_catalogue(resources).pipelines,
     )
 
 

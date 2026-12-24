@@ -116,6 +116,25 @@ def test_history_requires_token(db_client):
     assert db_client.delete("/history").status_code == 401
 
 
+def test_disabled_search_keeps_catalogue_and_rejects_all_methods(db_client):
+    _, headers = sign_up(db_client, "disabled-user")
+    catalogue = db_client.get("/models").json()
+    assert catalogue["default_pipeline"] == "hybrid"
+    assert not any(p["ready"] for p in catalogue["pipelines"])
+    assert db_client.get("/info").json()["pipelines"] == catalogue["pipelines"]
+    assert db_client.get("/live").status_code == 200
+    assert db_client.get("/health").status_code == 503
+    body = {"query": "Normalize", "domain": "matplotlib"}
+    for pipeline in (None, "bm25", "bge", "hybrid"):
+        response = db_client.post(
+            "/forward", json={**body, "pipeline_id": pipeline}, headers=headers
+        )
+        assert response.status_code == 503
+        assert response.json() == {"detail": "search_unavailable"}
+    assert db_client.get("/history", headers=headers).json() == []
+    assert db_client.get("/stats").json()["errors"] == 4
+
+
 def test_history_preserves_legacy_pages_without_inventing_missing_fields(db_client):
     user_id, headers = sign_up(db_client, "legacy-user")
     legacy = [
