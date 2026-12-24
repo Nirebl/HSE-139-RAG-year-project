@@ -567,3 +567,122 @@ docker compose down
 Для публичного развертывания также необходимы HTTPS,
 ограничение частоты запросов аутентификации и отдельная
 проверка безопасности.
+
+## База данных, история и статистика
+
+Ответственный: Раушан Миннегулов.
+
+Данные хранятся в PostgreSQL. Таблицы описаны через SQLAlchemy,
+схема создается миграциями Alembic.
+
+### Таблицы
+
+| Таблица | Что хранит |
+|---|---|
+| users | Имя, хеш пароля, роль, дата регистрации |
+| search_history | Вопрос пользователя, параметры поиска и найденные страницы |
+| search_metrics | Длительность и статус каждого поиска, без пользователя и текста вопроса |
+
+Замеры не связаны с пользователем, поэтому общая статистика
+сохраняется после удаления личной истории.
+
+### Запуск с основной базой
+
+Окружение и файл .env создаются по инструкции из раздела Backend CP4.
+В файле .env нужно указать:
+
+```text
+ALLOW_DEVELOPMENT_STORAGE=false
+```
+
+Запуск базы, создание таблиц и запуск API:
+
+```bash
+docker compose up -d --wait db
+
+alembic upgrade head
+
+PYTHONPATH=src python -m uvicorn \
+    incident_copilot.main:create_app \
+    --factory \
+    --reload
+```
+
+### Маршруты
+
+| Метод | Маршрут | Доступ | Действие |
+|---|---|---|---|
+| GET | /history | JWT | Своя история, новые записи сверху |
+| DELETE | /history | JWT | Удаление своей истории, возвращает число удаленных записей |
+| GET | /stats | Public | Число вызовов, ошибки, среднее время и квантили p50, p90, p95, p99 |
+
+Параметры GET /history: domain (раздел документации),
+limit (от 1 до 100, по умолчанию 20) и offset (сколько записей пропустить).
+
+Среднее время и квантили считаются только по успешным поискам.
+Если замеров нет, счетчики равны нулю, а длительности равны null.
+
+### Примеры запросов
+
+Пользователь должен быть зарегистрирован.
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8000/auth/token \
+    --data-urlencode "username=raushan" \
+    --data-urlencode "password=ExamplePassword123" \
+    | python -c "import json, sys; print(json.load(sys.stdin)['access_token'])")
+
+curl "http://localhost:8000/history?domain=matplotlib&limit=10" \
+    -H "Authorization: Bearer $TOKEN"
+
+curl -X DELETE http://localhost:8000/history \
+    -H "Authorization: Bearer $TOKEN"
+
+curl http://localhost:8000/stats
+```
+
+### Сохранение поиска
+
+Хранилища доступны через Resources. После успешного поиска
+сохраняются история и замер, после ошибки только замер
+со статусом error.
+
+```python
+search_id = resources.history.save(
+    user_id=user.id,
+    query=query,
+    domain=domain,
+    top_k=top_k,
+    pipeline_id=pipeline_id,
+    pipeline_version=pipeline_version,
+    snapshot_id=snapshot_id,
+    results=results,
+)
+
+resources.metrics.save(
+    pipeline_id=pipeline_id,
+    domain=domain,
+    duration_ms=duration_ms,
+    status="success",
+)
+```
+
+### Изменение таблиц
+
+После изменения моделей в infrastructure/database/models.py
+нужно создать и применить новую миграцию:
+
+```bash
+alembic revision --autogenerate -m "describe the change"
+
+alembic upgrade head
+```
+
+### Тесты
+
+Тесты создают отдельную базу incident_copilot_test и удаляют ее
+после завершения. PostgreSQL должен быть запущен.
+
+```bash
+python -m pytest tests/incident_copilot -q
+```
