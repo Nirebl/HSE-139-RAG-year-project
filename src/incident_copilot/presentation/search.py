@@ -33,7 +33,10 @@ class ForwardRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
 
     query: str = Field(
-        min_length=1, max_length=2000, examples=["How to normalize a colormap?"]
+        min_length=1,
+        max_length=2000,
+        pattern=r"^[^\x00]+$",
+        examples=["How to normalize a colormap?"],
     )
     domain: str = Field(min_length=1, examples=["matplotlib"])
     pipeline_id: str | None = Field(

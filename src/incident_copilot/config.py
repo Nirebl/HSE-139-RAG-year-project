@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
 
     allow_development_storage: bool = False
+    search_enabled: bool = True
 
     database_url: SecretStr = Field(default=SecretStr(""), min_length=1)
     jwt_secret_key: SecretStr = Field(default=SecretStr(""), min_length=32)

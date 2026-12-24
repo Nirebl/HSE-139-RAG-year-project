@@ -14,6 +14,7 @@ def settings(tmp_path) -> Settings:
         database_url=SecretStr(f"sqlite:///{tmp_path / 'test.sqlite3'}"),
         jwt_secret_key=SecretStr("test-secret-" + "a" * 40),
         allow_development_storage=True,
+        search_enabled=False,
     )
 
 

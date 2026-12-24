@@ -1,10 +1,12 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import FastAPI
 
 from incident_copilot.application.auth import AuthService
 from incident_copilot.config import Settings
+from incident_copilot.infrastructure.retrieval.factory import load_search
 from incident_copilot.infrastructure.security import (
     Argon2PasswordHasher,
     JWTTokenService,
@@ -32,6 +34,8 @@ def create_app(
         factory = resource_factory
     elif config.allow_development_storage:
         factory = development_resources
+    elif config.search_enabled:
+        factory = partial(database_resources, search_factory=load_search)
     else:
         factory = database_resources
 
