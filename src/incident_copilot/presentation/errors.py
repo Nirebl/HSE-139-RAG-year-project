@@ -8,6 +8,7 @@ from incident_copilot.domain.exceptions import (
     InvalidCredentials,
     InvalidInput,
     PermissionDenied,
+    SearchUnavailable,
     StorageUnavailable,
 )
 
@@ -16,6 +17,7 @@ ERRORS: dict[type[Exception], tuple[int, str]] = {
     DuplicateUsername: (409, "duplicate_username"),
     InvalidCredentials: (401, "invalid_credentials"),
     PermissionDenied: (403, "permission_denied"),
+    SearchUnavailable: (503, "search_unavailable"),
     StorageUnavailable: (503, "storage_unavailable"),
 }
 

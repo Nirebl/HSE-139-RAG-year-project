@@ -71,6 +71,7 @@ jobs:
           python -m black --check --diff \
             src/incident_copilot \
             tests/incident_copilot \
+            scripts/download_cp4_bge.py \
             scripts/create_cp4_env.py \
             scripts/smoke_cp4.py
 
@@ -79,6 +80,7 @@ jobs:
           python -m ruff check \
             src/incident_copilot \
             tests/incident_copilot \
+            scripts/download_cp4_bge.py \
             scripts/create_cp4_env.py \
             scripts/smoke_cp4.py
 
@@ -115,7 +117,7 @@ jobs:
     needs:
       - quality
 
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     env:
       COMPOSE_PROJECT_NAME: incident-cp4-ci
@@ -166,11 +168,15 @@ jobs:
       - name: Run smoke test
         run: |
           python scripts/smoke_cp4.py \
+            --mode ready \
             --username "$SMOKE_USER"
 
       - name: Recreate Docker containers
         run: |
           docker compose down
+
+          SEARCH_ENABLED=false docker compose up -d --wait --wait-timeout 120
+          python scripts/smoke_cp4.py --mode unavailable --username "$SMOKE_USER-off"
 
           docker compose up -d \
             --wait \
@@ -179,8 +185,14 @@ jobs:
       - name: Verify PostgreSQL persistence
         run: |
           python scripts/smoke_cp4.py \
+            --mode ready \
             --username "$SMOKE_USER" \
             --login-only
+
+      - name: Compare Docker retrieval with CP3
+        run: |
+          PYTHONPATH=src python scripts/smoke_cp4.py \
+            --username "$SMOKE_USER-cp3" --compare-cp3
 
       - name: Save tested Docker image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

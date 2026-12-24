@@ -186,6 +186,10 @@ Knowledge Base
 
 Для retrieval использовали VL-эмбеддер Qwen3-VL-Embedding-2B. В режиме поиска по тексту и коду он чаще пропускал целевую страницу в вопросах со скриншотом (59,5% промахов в топ-5 против 43,9% в вопросах без изображения). После добавления изображений в запрос и в индекс общий Hit@5 остался равен 46,3%. Следующая гипотеза — поиск улучшится, если сопоставлять деталь на скриншоте с конкретным шагом инструкции.
 
+### Генерация ответов в RAG и проверка кода · Чекпоинт 3
+
+На 50 вопросах по Matplotlib сравнили ответы Qwen3-8B без документации, с BM25, BGE, Hybrid и с заранее подобранными фрагментами (oracle). С oracle доля решений, прошедших проверки кода, выросла с 18,4% до 30,4%. Для автоматических методов поиска прирост на этой выборке статистически не подтверждён. [Методика и результаты](rag-answer-generation/) · [Ноутбук](rag-answer-generation/RAG.ipynb)
+
 ---
 
 
@@ -364,21 +368,20 @@ Backend Incident Copilot реализуется на FastAPI с разделен
 
 ### Быстрый запуск
 
+В корне репозитория один раз создайте `.env`. Если файл уже есть, пропустите первую команду.
+
 ```bash
 python3.12 scripts/create_cp4_env.py
-
-docker compose up --build -d \
-    --wait \
-    --wait-timeout 120
+docker compose up --build -d --wait --wait-timeout 120
+curl http://127.0.0.1:8000/health
 ```
 
-Swagger UI:
+При первой сборке Docker скачивает зависимости и веса BGE, проверяет
+SHA-256 и строит индексы BGE на CPU. Это занимает несколько минут.
+При запуске контейнер применяет миграции Alembic и загружает поиск.
+Для работы с готовым образом доступ к Hugging Face и GPU не нужны.
 
-http://localhost:8000/docs
-
-ReDoc:
-
-http://localhost:8000/redoc
+[Swagger UI](http://127.0.0.1:8000/docs) · [ReDoc](http://127.0.0.1:8000/redoc)
 
 ### Переменные окружения
 
@@ -394,7 +397,8 @@ http://localhost:8000/redoc
 | JWT_ISSUER | Издатель JWT |
 | JWT_AUDIENCE | Получатель JWT |
 | ACCESS_TOKEN_EXPIRE_MINUTES | Время действия токена |
-| ALLOW_DEVELOPMENT_STORAGE | Разрешение временного адаптера |
+| ALLOW_DEVELOPMENT_STORAGE | Временное хранилище для тестирования авторизации. В Compose всегда `false` |
+| SEARCH_ENABLED | Загружать индексы при старте. По умолчанию `true` |
 
 Файл `.env` генерируется локально и не отправляется в Git.
 
@@ -407,6 +411,8 @@ http://localhost:8000/redoc
 | GET | /info | Public |
 | GET | /live | Public |
 | GET | /health | Public |
+| GET | /models | Public |
+| POST | /forward | JWT |
 
 ### Регистрация
 
@@ -431,6 +437,58 @@ curl -X POST http://localhost:8000/auth/token \
 JWT передается в защищенные маршруты через заголовок
 Authorization со схемой Bearer.
 
+### Поиск по документации
+
+Пайплайны описаны в [search_pipelines.json](src/incident_copilot/search_pipelines.json).
+При запуске сервис загружает конфигурацию из пакета. `GET /models`
+показывает ID, версию, описание, домены и готовность каждого
+пайплайна во всех заявленных доменах. `GET /info` возвращает общий список доменов
+и тот же метод по умолчанию.
+
+Доступны `matplotlib`, `blender` и `qgis`. По умолчанию используется
+лексический поиск `bm25`. Для семантического поиска укажите `bge`.
+Пайплайн `hybrid` запрашивает по 50 кандидатов у обоих компонентов
+и объединяет их по RRF с параметром 60. Оба индекса должны относиться
+к одному снимку корпуса. При равных оценках страницы упорядочиваются
+по `page_id`.
+
+Для `POST /forward` обязательны `query` и `domain`. После удаления
+внешних пробелов длина вопроса должна составлять от 1 до 2000 символов.
+Нулевой символ (`U+0000`) в вопросе недопустим.
+По умолчанию возвращается до 5 страниц. Целое число `top_k` задаёт лимит
+от 1 до 20. Ответ содержит фактические `pipeline_id`, `pipeline_version`,
+`snapshot_id` и список `results` с рангами от единицы. При отсутствии
+совпадений сервис возвращает HTTP 200 и пустой список.
+
+| HTTP | Причина |
+|---|---|
+| 401 | Отсутствующий или недействительный токен |
+| 422 | Ошибка в теле запроса, неизвестный домен или пайплайн, выход за лимит |
+| 503 | Недоступность поиска для выбранного домена (`search_unavailable`) или хранилища (`storage_unavailable`) |
+| 500 | Неожиданная ошибка выполнения |
+
+### Индексы и frozen BGE
+
+Ответственный за подготовку данных и индексы — Александр Крейденко.
+
+[Фабрика поиска](src/incident_copilot/infrastructure/retrieval/factory.py)
+использует три корпуса из [CP3](config/dl_retrieval.json) — 663 страницы,
+9 610 фрагментов. Для каждого домена она создаёт BM25 и загружает
+эмбеддинги фрагментов. Все домены используют один экземпляр frozen
+`BAAI/bge-small-en-v1.5` на процесс. При запросе BGE кодирует только
+вопрос. В BM25 и BGE оценку страницы и `snippet` определяет лучший фрагмент.
+В Hybrid оценку задаёт RRF. Если страницу нашли оба метода, сервис
+берёт фрагмент из выдачи BM25.
+
+Версия модели, параметры поиска и контрольные суммы файлов зафиксированы
+в конфигурации CP3. Docker включает в образ корпус, файлы модели
+(около 134 МБ) и матрицы BGE из `data/cache/cp4/`. При локальном запуске
+отсутствующая или повреждённая матрица пересоздаётся. Изменения корпуса,
+параметров модели или версий библиотек меняют ключ кеша.
+
+Если при старте веса недоступны, BM25 продолжает работать. Запросы к `bge` и `hybrid`
+возвращают `503`. Для проверки конкретного метода используйте `GET /models`.
+
 ### Проверки состояния
 
 GET /live проверяет доступность HTTP-приложения.
@@ -438,40 +496,75 @@ GET /live проверяет доступность HTTP-приложения.
 GET /health проверяет готовность базы данных, основного
 поискового пайплайна и индексов.
 
-До интеграции retrieval-компонентов GET /health возвращает
-HTTP 503, при этом GET /live возвращает HTTP 200.
+Если база и все индексы метода по умолчанию доступны, `GET /health`
+возвращает `200`, иначе `503`. При рабочем BM25 и недоступном BGE
+статус `/health` останется `200`, пока BM25 выбран по умолчанию.
+`POST /forward` проверяет выбранный метод в запрошенном домене.
+
+### Smoke-тест и сверка с CP3
+
+Запускайте проверки на отдельной тестовой БД. Скрипт создаёт пользователей
+и выполняет реальные запросы. Для повторного запуска используйте новые имена.
+
+```bash
+export SMOKE_PASSWORD="$(python3.12 -c 'import secrets; print(secrets.token_hex(24))')"
+python3.12 scripts/smoke_cp4.py --mode ready --username smoke-ready
+PYTHONPATH=src python3.12 scripts/smoke_cp4.py --compare-cp3 --username smoke-cp3
+```
+
+`ready` проверяет авторизацию, выдачу трёх методов, историю и статистику.
+`--compare-cp3` дополнительно сверяет порядок `page_id` в top-10 с
+[результатами CP3](reports/checkpoint-3-dl-retrieval/validation-baselines.json).
+У BM25 и frozen BGE порядок страниц совпал с CP3 на всех 47 вопросах,
+которые принимает API. Ещё шесть длиннее 2 000 символов, для них проверяется
+ответ `422`. Через `SearchService` без ограничения HTTP совпали все 53 выдачи
+каждого метода. Это проверка воспроизводимости поиска. Релевантность страниц
+оценивается отдельно. Для Hybrid в CP4 используется RRF, а в
+[основном эксперименте CP3](reports/checkpoint-3-dl-retrieval/hybrid/test-plan.json)
+использовалась взвешенная сумма оценок страниц. Поэтому для Hybrid
+[отдельный тест](tests/incident_copilot/test_retrieval_regression.py)
+сверяет top-10 и оценки с расчётом RRF на одном вопросе из каждого домена.
+
+Чтобы проверить отказ поиска и сохранность истории, в той же оболочке
+пересоздайте контейнеры с сохранением тома PostgreSQL.
+
+```bash
+docker compose down
+SEARCH_ENABLED=false docker compose up -d --wait --wait-timeout 120
+python3.12 scripts/smoke_cp4.py --mode unavailable --username smoke-off
+SEARCH_ENABLED=true docker compose up -d --wait --wait-timeout 120
+python3.12 scripts/smoke_cp4.py --mode ready --username smoke-ready --login-only
+```
+
+В режиме `unavailable` база доступна, `/live` возвращает `200`,
+`/health` и `/forward` — `503`. Ошибки учитываются в статистике.
+`--login-only` проверяет сохранённые результаты без новых поисковых запросов.
 
 ### Локальная разработка
 
-```bash
-python3.12 -m venv .venv
-
-source .venv/bin/activate
-
-python -m pip install --upgrade pip
-
-python -m pip install -r requirements-dev.txt
-```
-
-Запуск PostgreSQL:
+Для запуска API на хосте создайте `.env` по инструкции выше.
+В нём должны быть `ALLOW_DEVELOPMENT_STORAGE=false` и `SEARCH_ENABLED=true`.
+Остановите контейнер `api`, если он занимает порт 8000.
 
 ```bash
+python3.12 -m venv .venv-cp4
+source .venv-cp4/bin/activate
+if [ "$(uname -s)" = Linux ]; then
+    python -m pip install --index-url https://download.pytorch.org/whl/cpu "$(grep '^torch==' requirements-retrieval.txt)"
+fi
+python -m pip install -r requirements-dev.txt -r requirements-retrieval.txt
+python scripts/download_cp4_bge.py
+export PYTHONPATH=src
+export OMP_NUM_THREADS=4
+python -m incident_copilot.infrastructure.retrieval.bge
+CP4_TEST_BGE=1 python -m pytest -q tests/incident_copilot/test_retrieval_regression.py
 docker compose up -d --wait db
+python -m alembic upgrade head
+python -m uvicorn incident_copilot.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Запуск API без Docker-контейнера:
-
-```bash
-PYTHONPATH=src python -m uvicorn \
-    incident_copilot.main:create_app \
-    --factory \
-    --host 127.0.0.1 \
-    --port 8000 \
-    --reload
-```
-
-Перед локальным запуском необходимо остановить контейнер api,
-если он уже использует порт 8000.
+Для разработки только с BM25 достаточно `requirements-dev.txt`.
+В этом случае пропустите загрузку весов, подготовку матриц и проверку с `CP4_TEST_BGE=1`.
 
 ### Форматирование
 
@@ -480,6 +573,7 @@ python -m black \
     src/incident_copilot \
     tests/incident_copilot \
     scripts/create_cp4_env.py \
+    scripts/download_cp4_bge.py \
     scripts/smoke_cp4.py
 ```
 
@@ -490,6 +584,7 @@ python -m black --check \
     src/incident_copilot \
     tests/incident_copilot \
     scripts/create_cp4_env.py \
+    scripts/download_cp4_bge.py \
     scripts/smoke_cp4.py
 ```
 
@@ -498,6 +593,7 @@ python -m ruff check \
     src/incident_copilot \
     tests/incident_copilot \
     scripts/create_cp4_env.py \
+    scripts/download_cp4_bge.py \
     scripts/smoke_cp4.py
 ```
 
@@ -507,7 +603,14 @@ python -m mypy src/incident_copilot
 
 ### Тестирование и покрытие
 
+Используйте выделенный тестовый экземпляр PostgreSQL. Тесты пересоздают
+базу `incident_copilot_test`. Если `.env` создан через `scripts/create_cp4_env.py`,
+команды ниже используют локальный PostgreSQL из Compose. Переменная `DATABASE_URL`
+нужна и в окружении процесса, иначе Pytest пропустит часть проверок `/forward`.
+
 ```bash
+docker compose up -d --wait db
+export DATABASE_URL="$(python -c 'from dotenv import dotenv_values; print(dotenv_values(".env")["DATABASE_URL"])')"
 python -m pytest tests/incident_copilot \
     --cov=incident_copilot \
     --cov-branch \
@@ -523,17 +626,10 @@ python -m pytest tests/incident_copilot \
 
 ### CI/CD
 
-GitHub Actions автоматически выполняет:
-
-- Black;
-- Ruff;
-- Mypy;
-- Pytest;
-- проверку branch coverage не менее 90%;
-- сборку Docker-образа;
-- регистрацию и авторизацию через запущенные контейнеры;
-- проверку сохранения данных PostgreSQL после пересоздания
-  контейнеров.
+GitHub Actions запускает Black, Ruff, Mypy и Pytest с порогом покрытия 90%.
+После сборки Docker-образа workflow проверяет поиск с индексами и без них,
+сверяет выдачу с CP3 и проверяет сохранность данных PostgreSQL
+после пересоздания контейнеров.
 
 При успешном push в main проверенный Docker-образ
 публикуется в GitHub Container Registry с тегом cp4-dev
@@ -549,20 +645,9 @@ docker compose down
 
 ### Ограничения автономной версии
 
-Текущий backend использует временный адаптер cp4_dev_users
-для самостоятельной разработки и тестирования авторизации.
-
-Адаптер не является окончательной схемой базы данных
-проекта и не должен использоваться для production-данных.
-
-При интеграции необходимо:
-
-- Подключить общий UserRepository, реализованный Раушаном.
-- Подключить согласованные миграции Alembic.
-- Подключить поисковые пайплайны Никиты и Александра.
-- Подключить реальную проверку готовности поиска.
-- Расширить интеграционные тесты на сценарий forward/history/stats.
-- Пересмотреть Dockerfile и Compose для полного ML-сервиса.
+Режим `ALLOW_DEVELOPMENT_STORAGE=true` использует временную таблицу
+`cp4_dev_users` для разработки и тестирования авторизации.
+Для поиска, истории и статистики используйте основную БД.
 
 Для публичного развертывания также необходимы HTTPS,
 ограничение частоты запросов аутентификации и отдельная
@@ -588,25 +673,9 @@ docker compose down
 
 ### Запуск с основной базой
 
-Окружение и файл .env создаются по инструкции из раздела Backend CP4.
-В файле .env нужно указать:
-
-```text
-ALLOW_DEVELOPMENT_STORAGE=false
-```
-
-Запуск базы, создание таблиц и запуск API:
-
-```bash
-docker compose up -d --wait db
-
-alembic upgrade head
-
-PYTHONPATH=src python -m uvicorn \
-    incident_copilot.main:create_app \
-    --factory \
-    --reload
-```
+В [Docker Compose](#быстрый-запуск) основная база используется по умолчанию.
+При [запуске API на хосте](#локальная-разработка) примените миграции
+перед стартом приложения.
 
 ### Маршруты
 
@@ -624,13 +693,22 @@ limit (от 1 до 100, по умолчанию 20) и offset (сколько з
 
 ### Примеры запросов
 
-Пользователь должен быть зарегистрирован.
+Для полного сценария нужен зарегистрированный пользователь, готовый
+поиск и основная БД. Получите токен и выполните поиск. Последний запрос
+к `DELETE /history` удаляет всю историю текущего пользователя.
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8000/auth/token \
-    --data-urlencode "username=raushan" \
+    --data-urlencode "username=nursultan" \
     --data-urlencode "password=ExamplePassword123" \
     | python -c "import json, sys; print(json.load(sys.stdin)['access_token'])")
+
+curl http://localhost:8000/models
+
+curl -X POST http://localhost:8000/forward \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"query":"How to normalize a colormap?","domain":"matplotlib","top_k":5}'
 
 curl "http://localhost:8000/history?domain=matplotlib&limit=10" \
     -H "Authorization: Bearer $TOKEN"
@@ -643,9 +721,25 @@ curl http://localhost:8000/stats
 
 ### Сохранение поиска
 
-Хранилища доступны через Resources. После успешного поиска
-сохраняются история и замер, после ошибки только замер
-со статусом error.
+После проверки JWT, входных данных, пайплайна и домена `POST /forward`
+проверяет наличие обоих хранилищ. При `ALLOW_DEVELOPMENT_STORAGE=true`
+они отсутствуют, поэтому валидный запрос возвращает HTTP 503
+с кодом `storage_unavailable` до запуска поиска.
+
+`duration_ms` измеряется монотонным таймером от начала проверки
+готовности пайплайна до формирования выдачи или ошибки поиска.
+Время авторизации, валидации, записи в БД и передачи ответа по сети
+исключено. Запросы, отклонённые с HTTP 401 или 422 до начала поиска,
+в статистику не попадают. Один вызов `hybrid` даёт один замер.
+
+При успехе сохраняются точная выдача, включая пустой список, и метрика
+`success`. При ошибке поиска сохраняется только метрика `error`.
+Если её запись тоже завершится ошибкой, клиент получит исходную ошибку поиска.
+
+Адаптер сначала записывает историю, затем метрику. Репозитории выполняют
+два отдельных коммита. Если второй завершится ошибкой, клиент получит
+HTTP 503, а запись в истории уже будет доступна. Автоматического повтора
+записи нет.
 
 ```python
 search_id = resources.history.save(
@@ -680,8 +774,11 @@ alembic upgrade head
 
 ### Тесты
 
-Тесты создают отдельную базу incident_copilot_test и удаляют ее
-после завершения. PostgreSQL должен быть запущен.
+Для полного набора укажите в `DATABASE_URL` одноразовый экземпляр
+PostgreSQL с правом создавать базы. Фикстура `db_client` пересоздаёт
+`incident_copilot_test`. Тесты `/forward` создают отдельные базы
+с уникальными именами, запускают в каждой `alembic upgrade head`
+и `alembic check` и удаляют их после проверки.
 
 ```bash
 python -m pytest tests/incident_copilot -q

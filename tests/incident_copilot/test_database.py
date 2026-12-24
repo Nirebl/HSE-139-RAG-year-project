@@ -1,16 +1,29 @@
+import os
+import subprocess
+import sys
 from collections.abc import Iterator
+from contextlib import contextmanager
+from functools import partial
+from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import create_engine, delete, make_url, text
 
+from incident_copilot.application.search_registry import SearchRegistry
 from incident_copilot.config import Settings
+from incident_copilot.domain.exceptions import SearchUnavailable
+from incident_copilot.domain.search import IndexSearchResult, SearchPage
 from incident_copilot.infrastructure.database.models import (
     Base,
     SearchHistory,
     SearchMetric,
     User,
+)
+from incident_copilot.infrastructure.search_configuration import (
+    load_search_configuration,
 )
 from incident_copilot.main import create_app
 from incident_copilot.runtime import database_resources
@@ -168,3 +181,138 @@ def test_database_unavailable(settings):
     with TestClient(create_app(config, database_resources)) as client:
         assert client.get("/health").json()["checks"]["database"] is False
         assert client.get("/stats").status_code == 503
+
+
+@pytest.fixture
+def migrated_settings(settings: Settings) -> Iterator[Settings]:
+    database_url = os.environ.get("DATABASE_URL")
+    if not database_url:
+        pytest.skip("Set DATABASE_URL to a disposable PostgreSQL instance")
+    admin_url = make_url(database_url)
+    name = f"cp4_forward_{uuid4().hex}"
+    url = admin_url.set(database=name).render_as_string(hide_password=False)
+    admin = create_engine(admin_url, isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as connection:
+            connection.execute(text(f"CREATE DATABASE {name}"))
+        try:
+            for arguments in (["upgrade", "head"], ["check"]):
+                subprocess.run(
+                    [sys.executable, "-m", "alembic", *arguments],
+                    cwd=Path(__file__).resolve().parents[2],
+                    env={**os.environ, "DATABASE_URL": url},
+                    check=True,
+                )
+            yield settings.model_copy(
+                update={
+                    "database_url": SecretStr(url),
+                    "allow_development_storage": False,
+                }
+            )
+        finally:
+            with admin.connect() as connection:
+                connection.execute(text(f"DROP DATABASE {name}"))
+    finally:
+        admin.dispose()
+
+
+class FixtureSearcher:
+    def search(self, query: str, domain: str, top_k: int) -> IndexSearchResult:
+        if query == "Unavailable":
+            raise SearchUnavailable("Index temporarily unavailable")
+        page = SearchPage(
+            page_id=f"{domain}:normalization",
+            rank=1,
+            score=1.5,
+            title="Normalization",
+            url="https://docs.example.test/normalization",
+            snippet="Normalize values before applying a colormap.",
+        )
+        return IndexSearchResult("fixture-snapshot", (page,))
+
+
+@pytest.fixture
+def forward_client(migrated_settings: Settings) -> Iterator[TestClient]:
+    @contextmanager
+    def search_factory() -> Iterator[SearchRegistry]:
+        configuration = load_search_configuration()
+        domains = configuration.pipelines[0].domains
+        yield SearchRegistry(
+            configuration,
+            {("bm25", domain): FixtureSearcher() for domain in domains}
+            | {("bge", domain): FixtureSearcher() for domain in domains},
+        )
+
+    resources = partial(database_resources, search_factory=search_factory)
+    with TestClient(create_app(migrated_settings, resources)) as client:
+        yield client
+
+
+def test_forward_saves_exact_history_and_counts_each_search_once(forward_client):
+    client = forward_client
+    assert client.get("/health").status_code == 200
+    assert all(p["ready"] for p in client.get("/models").json()["pipelines"])
+    _, first = sign_up(client, "first-user")
+    _, second = sign_up(client, "second-user")
+    body = {
+        "query": " Normalize a colormap ",
+        "domain": "matplotlib",
+        "pipeline_id": "hybrid",
+    }
+    before = client.get("/stats").json()
+    assert client.post("/forward", json=body).status_code == 401
+    assert (
+        client.post(
+            "/forward", json={**body, "domain": "unknown"}, headers=first
+        ).status_code
+        == 422
+    )
+    assert client.get("/stats").json() == before
+
+    response = client.post("/forward", json=body, headers=first)
+    assert response.status_code == 200
+    result = response.json()
+    assert result["results"][0]["score"] == pytest.approx(2 / 61)
+    failed = client.post(
+        "/forward", json={**body, "query": "Unavailable"}, headers=first
+    )
+    assert failed.status_code == 503
+    assert failed.json() == {"detail": "search_unavailable"}
+
+    history = client.get("/history", headers=first).json()
+    assert len(history) == 1
+    assert {key: history[0][key] for key in result} == result
+    assert client.get("/history", headers=second).json() == []
+    assert client.delete("/history", headers=second).json() == {"deleted": 0}
+    after = client.get("/stats").json()
+    assert after["total"] == before["total"] + 2
+    assert after["success"] == before["success"] + 1
+    assert after["errors"] == before["errors"] + 1
+    assert after["duration_ms"]["mean"] >= 0
+    assert client.delete("/history", headers=first).json() == {"deleted": 1}
+    assert client.get("/history", headers=first).json() == []
+    assert client.get("/stats").json() == after
+
+
+@pytest.mark.parametrize(
+    ("table", "saved_rows"), [("search_history", 0), ("search_metrics", 1)]
+)
+def test_forward_handles_independent_storage_failures(
+    forward_client, table, saved_rows
+):
+    client = forward_client
+    _, headers = sign_up(client, "search-user")
+    engine = client.app.state.resources.history.engine
+    with engine.begin() as connection:
+        connection.execute(
+            text(f"ALTER TABLE {table} ADD CONSTRAINT reject_inserts CHECK (false)")
+        )
+
+    response = client.post(
+        "/forward", json={"query": "Normalize", "domain": "matplotlib"}, headers=headers
+    )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "storage_unavailable"}
+    assert len(client.get("/history", headers=headers).json()) == saved_rows
+    assert client.get("/stats").json()["total"] == 0

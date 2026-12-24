@@ -241,6 +241,7 @@ instructions.md
 
 # Incident Copilot CP4 backend
 .venv/
+.venv-cp4/
 .env.*
 !.env.example
 *.py[cod]

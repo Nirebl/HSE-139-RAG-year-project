@@ -1,0 +1,13 @@
+feature,method,present,questions,answers,passed,pass_percent
+target_in_packed,bge,False,31,155,30,19.35483870967742
+target_in_packed,bge,True,19,95,28,29.473684210526315
+target_in_packed,bm25,False,43,215,48,22.325581395348838
+target_in_packed,bm25,True,7,35,5,14.285714285714286
+target_in_packed,hybrid,False,30,150,24,16.0
+target_in_packed,hybrid,True,20,100,29,29.0
+oracle_chunk_overlap,bge,False,27,135,22,16.296296296296298
+oracle_chunk_overlap,bge,True,23,115,36,31.304347826086957
+oracle_chunk_overlap,bm25,False,40,200,37,18.5
+oracle_chunk_overlap,bm25,True,10,50,16,32.0
+oracle_chunk_overlap,hybrid,False,29,145,25,17.24137931034483
+oracle_chunk_overlap,hybrid,True,21,105,28,26.666666666666668

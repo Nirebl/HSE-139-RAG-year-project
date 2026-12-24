@@ -194,27 +194,34 @@ def test_service_validation(client):
         auth.register("valid", "short")
 
 
-def test_live_info_and_not_ready(client):
-    assert client.get("/live").json() == {"status": "alive"}
+def test_live_info_and_not_ready_with_empty_search_registry(settings):
+    @contextmanager
+    def resources(config):
+        with development_resources(config) as dev:
+            yield Resources(users=dev.users, database_ready=dev.database_ready)
 
-    info = client.get("/info").json()
+    with TestClient(create_app(settings, resources)) as client:
+        assert client.get("/live").json() == {"status": "alive"}
 
-    assert info["name"] == "Incident Copilot"
-    assert info["domains"] == []
-    assert info["default_pipeline"] is None
+        info = client.get("/info").json()
+        assert info["name"] == "Incident Copilot"
+        assert info["domains"] == []
+        assert info["default_pipeline"] is None
+        assert client.get("/models").json() == {
+            "default_pipeline": None,
+            "pipelines": [],
+        }
 
-    response = client.get("/health")
-
-    assert response.status_code == 503
-
-    assert response.json() == {
-        "status": "not_ready",
-        "checks": {
-            "database": True,
-            "default_pipeline": False,
-            "indexes": False,
-        },
-    }
+        response = client.get("/health")
+        assert response.status_code == 503
+        assert response.json() == {
+            "status": "not_ready",
+            "checks": {
+                "database": True,
+                "default_pipeline": False,
+                "indexes": False,
+            },
+        }
 
 
 def test_integrated_readiness_and_cleanup(settings):

@@ -20,3 +20,7 @@ class PermissionDenied(DomainError):
 
 class StorageUnavailable(DomainError):
     pass
+
+
+class SearchUnavailable(DomainError):
+    pass
