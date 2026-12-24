@@ -10,12 +10,15 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import create_engine, delete, make_url, text
+from sqlalchemy import create_engine, delete, event, make_url, text
+from sqlalchemy.orm import Session
 
 from incident_copilot.application.search_registry import SearchRegistry
 from incident_copilot.config import Settings
 from incident_copilot.domain.exceptions import SearchUnavailable
 from incident_copilot.domain.search import IndexSearchResult, SearchPage
+from incident_copilot.infrastructure.database.history import SqlHistoryRepository
+from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
 from incident_copilot.infrastructure.database.models import (
     Base,
     SearchHistory,
@@ -26,6 +29,7 @@ from incident_copilot.infrastructure.search_configuration import (
     load_search_configuration,
 )
 from incident_copilot.main import create_app
+from incident_copilot.presentation.dependencies import get_db_session
 from incident_copilot.runtime import database_resources
 
 TEST_DATABASE = "incident_copilot_test"
@@ -79,8 +83,11 @@ def sign_up(client: TestClient, username: str) -> tuple[str, dict[str, str]]:
 
 def save_search(client: TestClient, user_id: str, query: str, domain: str) -> None:
     resources = client.app.state.resources
-    resources.history.save(user_id, query, domain, 5, "bge", "1", "565cb6c", PAGE)
-    resources.metrics.save("bge", domain, 100, "success")
+    with resources.session_factory() as session:
+        SqlHistoryRepository(session).save(
+            user_id, query, domain, 5, "bge", "1", "565cb6c", PAGE
+        )
+        SqlMetricsRepository(session).save("bge", domain, 100, "success")
 
 
 def test_users_are_stored_in_database(db_client):
@@ -150,10 +157,11 @@ def test_empty_stats(db_client):
 
 
 def test_stats_on_known_values(db_client):
-    metrics = db_client.app.state.resources.metrics
-    for duration in range(100, 1100, 100):
-        metrics.save("bge", "matplotlib", duration, "success")
-    metrics.save("bge", "matplotlib", 9000, "error")
+    with db_client.app.state.resources.session_factory() as session:
+        metrics = SqlMetricsRepository(session)
+        for duration in range(100, 1100, 100):
+            metrics.save("bge", "matplotlib", duration, "success")
+        metrics.save("bge", "matplotlib", 9000, "error")
 
     stats = db_client.get("/stats").json()
 
@@ -179,6 +187,7 @@ def test_database_unavailable(settings):
         }
     )
     with TestClient(create_app(config, database_resources)) as client:
+        assert client.get("/live").status_code == 200
         assert client.get("/health").json()["checks"]["database"] is False
         assert client.get("/stats").status_code == 503
 
@@ -302,9 +311,8 @@ def test_forward_handles_independent_storage_failures(
 ):
     client = forward_client
     _, headers = sign_up(client, "search-user")
-    engine = client.app.state.resources.history.engine
-    with engine.begin() as connection:
-        connection.execute(
+    with client.app.state.resources.session_factory.begin() as session:
+        session.execute(
             text(f"ALTER TABLE {table} ADD CONSTRAINT reject_inserts CHECK (false)")
         )
 
@@ -316,3 +324,47 @@ def test_forward_handles_independent_storage_failures(
     assert response.json() == {"detail": "storage_unavailable"}
     assert len(client.get("/history", headers=headers).json()) == saved_rows
     assert client.get("/stats").json()["total"] == 0
+
+
+def test_forward_reuses_session_and_releases_read_transaction(
+    forward_client, monkeypatch
+):
+    client = forward_client
+    _, headers = sign_up(client, "search-user")
+    resources = client.app.state.resources
+    sessions = []
+    loaded = []
+    written = []
+
+    def track_load(session, row):
+        loaded.append(type(row))
+
+    def track_writes(session, flush_context, instances):
+        written.extend(type(row) for row in session.new)
+
+    def override() -> Iterator[Session]:
+        with resources.session_factory() as session:
+            sessions.append(session)
+            event.listen(session, "loaded_as_persistent", track_load)
+            event.listen(session, "before_flush", track_writes)
+            yield session
+
+    def search(self, query, domain, top_k):
+        assert len(sessions) == 1
+        assert loaded == [User]
+        assert not sessions[0].in_transaction()
+        return original(self, query, domain, top_k)
+
+    original = FixtureSearcher.search
+    monkeypatch.setattr(FixtureSearcher, "search", search)
+    client.app.dependency_overrides[get_db_session] = override
+
+    response = client.post(
+        "/forward", json={"query": "Normalize", "domain": "matplotlib"}, headers=headers
+    )
+    assert response.status_code == 200
+    assert written == [SearchHistory, SearchMetric]
+    assert client.get("/history", headers=headers).status_code == 200
+    assert loaded == [User, User, SearchHistory]
+    assert client.get("/stats").status_code == 200
+    assert len(set(sessions)) == 3

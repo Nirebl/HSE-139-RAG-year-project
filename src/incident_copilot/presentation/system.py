@@ -3,8 +3,9 @@ from typing import Annotated, Literal, cast
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel
 
+from incident_copilot.application.interfaces import UserRepository
 from incident_copilot.config import Settings
-from incident_copilot.presentation.dependencies import get_resources
+from incident_copilot.presentation.dependencies import get_resources, get_users
 from incident_copilot.runtime import Resources
 
 router = APIRouter(tags=["System"])
@@ -53,11 +54,12 @@ def info(
 def health(
     response: Response,
     resources: Annotated[Resources, Depends(get_resources)],
+    users: Annotated[UserRepository, Depends(get_users)],
 ) -> HealthResponse:
     search = resources.search_status()
 
     checks = {
-        "database": resources.database_ready(),
+        "database": users.ready(),
         "default_pipeline": search.pipeline_ready,
         "indexes": search.indexes_ready,
     }

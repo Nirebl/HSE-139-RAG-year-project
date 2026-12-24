@@ -9,9 +9,8 @@ from incident_copilot.domain.users import User
 from incident_copilot.infrastructure.database.history import SqlHistoryRepository
 from incident_copilot.presentation.dependencies import (
     get_current_user,
-    get_resources,
+    get_history,
 )
-from incident_copilot.runtime import Resources
 
 router = APIRouter(prefix="/history", tags=["History"])
 
@@ -34,18 +33,18 @@ class DeleteResponse(BaseModel):
     deleted: int
 
 
-def get_history(
-    resources: Annotated[Resources, Depends(get_resources)],
+def require_history(
+    history: Annotated[SqlHistoryRepository | None, Depends(get_history)],
 ) -> SqlHistoryRepository:
-    if resources.history is None:
+    if history is None:
         raise StorageUnavailable("History storage is not configured")
-    return resources.history
+    return history
 
 
 @router.get("")
 def read_history(
     user: Annotated[User, Depends(get_current_user)],
-    history: Annotated[SqlHistoryRepository, Depends(get_history)],
+    history: Annotated[SqlHistoryRepository, Depends(require_history)],
     domain: str | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -57,6 +56,6 @@ def read_history(
 @router.delete("")
 def delete_history(
     user: Annotated[User, Depends(get_current_user)],
-    history: Annotated[SqlHistoryRepository, Depends(get_history)],
+    history: Annotated[SqlHistoryRepository, Depends(require_history)],
 ) -> DeleteResponse:
     return DeleteResponse(deleted=history.delete_for_user(user.id))

@@ -1,13 +1,18 @@
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import UTC, datetime
+from functools import partial
 from typing import Annotated
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
 
+from incident_copilot.application.auth import AuthService
 from incident_copilot.application.interfaces import SearchStatus
 from incident_copilot.domain.exceptions import (
     DomainError,
@@ -16,13 +21,17 @@ from incident_copilot.domain.exceptions import (
 )
 from incident_copilot.domain.users import Role, User
 from incident_copilot.infrastructure.dev_store import DevBase
-from incident_copilot.infrastructure.security import JWTTokenService
+from incident_copilot.infrastructure.security import (
+    Argon2PasswordHasher,
+    JWTTokenService,
+)
 from incident_copilot.main import create_app
 from incident_copilot.presentation.dependencies import (
     get_current_user,
+    get_db_session,
     require_admin,
 )
-from incident_copilot.runtime import Resources, development_resources
+from incident_copilot.runtime import development_resources
 
 PASSWORD = "ExamplePassword123"
 
@@ -184,8 +193,14 @@ def test_protected_routes(settings):
         )
 
 
-def test_service_validation(client):
-    auth = client.app.state.auth
+@pytest.fixture
+def auth(client):
+    resources = client.app.state.resources
+    with resources.session_factory() as session:
+        yield AuthService(resources.users(session), client.app.state.auth_security)
+
+
+def test_service_validation(auth):
 
     with pytest.raises(InvalidInput):
         auth.register("a", PASSWORD)
@@ -198,7 +213,7 @@ def test_live_info_and_not_ready_with_empty_search_registry(settings):
     @contextmanager
     def resources(config):
         with development_resources(config) as dev:
-            yield Resources(users=dev.users, database_ready=dev.database_ready)
+            yield replace(dev, search_registry=None, search_status=SearchStatus)
 
     with TestClient(create_app(settings, resources)) as client:
         assert client.get("/live").json() == {"status": "alive"}
@@ -233,9 +248,9 @@ def test_integrated_readiness_and_cleanup(settings):
             events.append("started")
 
             try:
-                yield Resources(
-                    users=dev.users,
-                    database_ready=dev.database_ready,
+                yield replace(
+                    dev,
+                    search_registry=None,
                     search_status=lambda: SearchStatus(
                         ("matplotlib",),
                         "bge",
@@ -273,17 +288,17 @@ def test_storage_unavailable(client, settings):
         DevBase.metadata.drop_all(engine)
 
         assert client.get("/health").json()["checks"]["database"] is False
+        assert client.get("/live").status_code == 200
 
         assert login(client).status_code == 503
         assert register(client).status_code == 503
 
         unknown = JWTTokenService(settings).create_access_token(uuid4())
 
-        with pytest.raises(
-            StorageUnavailable,
-            match="Database unavailable",
-        ):
-            client.app.state.auth.current_user(unknown)
+        response = client.get(
+            "/history", headers={"Authorization": f"Bearer {unknown}"}
+        )
+        assert response.status_code == 503
 
     finally:
         engine.dispose()
@@ -317,11 +332,7 @@ def test_development_storage_disabled(settings):
             pass
 
 
-def test_stored_credentials_and_primary_key_collision(client):
-    from dataclasses import replace
-
-    auth = client.app.state.auth
-
+def test_stored_credentials_and_primary_key_collision(auth):
     user = auth.register("test-user", PASSWORD)
     stored = auth.users.get_by_username("test-user")
 
@@ -335,3 +346,47 @@ def test_stored_credentials_and_primary_key_collision(client):
 
     with pytest.raises(StorageUnavailable):
         auth.users.create(replace(user, username="another-user"))
+
+
+def test_session_override_uses_alternate_database_and_closes_on_error(client, tmp_path):
+    closed = []
+
+    class TrackedSession(Session):
+        def close(self):
+            super().close()
+            closed.append(self)
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'override.sqlite3'}")
+    try:
+        DevBase.metadata.create_all(engine)
+        resources = replace(
+            client.app.state.resources,
+            session_factory=sessionmaker(engine, class_=TrackedSession),
+        )
+        overrides = client.app.dependency_overrides
+        overrides[get_db_session] = partial(get_db_session, resources)
+        assert client.get("/live").status_code == 200
+        assert not closed
+        assert register(client).status_code == 201
+        assert len(closed) == 1
+        assert register(client).status_code == 409
+        assert len(closed) == 2
+        assert login(client).status_code == 200
+        assert len(closed) == 3
+        assert len(set(closed)) == 3
+        assert all(not session.in_transaction() for session in closed)
+        del overrides[get_db_session]
+        assert login(client).status_code == 401
+    finally:
+        engine.dispose()
+
+
+def test_dummy_hash_is_reused_for_unknown_users(settings, monkeypatch):
+    hasher = Mock(wraps=Argon2PasswordHasher())
+    monkeypatch.setattr("incident_copilot.main.Argon2PasswordHasher", lambda: hasher)
+    with TestClient(create_app(settings)) as client:
+        assert login(client, "unknown").status_code == 401
+        assert login(client, "another").status_code == 401
+        hasher.hash.assert_called_once()
+        assert hasher.verify.call_count == 2
+        assert hasher.verify.call_args_list[0] == hasher.verify.call_args_list[1]

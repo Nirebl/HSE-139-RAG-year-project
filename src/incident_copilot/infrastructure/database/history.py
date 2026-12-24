@@ -31,8 +31,10 @@ class SqlHistoryRepository(SqlRepository):
                 results=results,
             )
             session.add(row)
+            session.flush()
+            search_id = row.id
             session.commit()
-            return row.id
+            return search_id
 
     def get_for_user(
         self, user_id: UUID, domain: str | None, limit: int, offset: int

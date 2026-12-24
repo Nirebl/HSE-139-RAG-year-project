@@ -4,12 +4,12 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import DateTime, String, Uuid, select
-from sqlalchemy.engine import Engine
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from incident_copilot.domain.exceptions import DuplicateUsername, StorageUnavailable
 from incident_copilot.domain.users import Role, User
+from incident_copilot.infrastructure.database.base import SqlRepository
 
 
 class DevBase(DeclarativeBase):
@@ -38,59 +38,41 @@ def to_domain(row: DevUser) -> User:
     )
 
 
-class DevUserRepository:
-    def __init__(self, engine: Engine) -> None:
-        self.engine = engine
-
+class DevUserRepository(SqlRepository):
     def get_by_username(self, username: str) -> User | None:
-        try:
-            with Session(self.engine) as session:
-                row = session.scalar(
-                    select(DevUser).where(DevUser.username == username)
-                )
-                return to_domain(row) if row is not None else None
-        except SQLAlchemyError as exc:
-            raise StorageUnavailable("Database unavailable") from exc
+        with self._session() as session, session.begin():
+            row = session.scalar(select(DevUser).where(DevUser.username == username))
+            return to_domain(row) if row is not None else None
 
     def get_by_id(self, user_id: UUID) -> User | None:
-        try:
-            with Session(self.engine) as session:
-                row = session.get(DevUser, user_id)
-                return to_domain(row) if row is not None else None
-        except SQLAlchemyError as exc:
-            raise StorageUnavailable("Database unavailable") from exc
+        with self._session() as session, session.begin():
+            row = session.get(DevUser, user_id)
+            return to_domain(row) if row is not None else None
 
     def create(self, user: User) -> User:
-        try:
-            with Session(self.engine) as session:
-                session.add(
-                    DevUser(
-                        id=user.id,
-                        username=user.username,
-                        password_hash=user.password_hash,
-                        role=user.role.value,
-                        created_at=user.created_at,
-                    )
+        with self._session() as session:
+            session.add(
+                DevUser(
+                    id=user.id,
+                    username=user.username,
+                    password_hash=user.password_hash,
+                    role=user.role.value,
+                    created_at=user.created_at,
                 )
+            )
+            try:
                 session.commit()
-
-        except IntegrityError as exc:
-            if self.get_by_username(user.username) is not None:
-                raise DuplicateUsername("Username already exists") from exc
-
-            raise StorageUnavailable("Database unavailable") from exc
-
-        except SQLAlchemyError as exc:
-            raise StorageUnavailable("Database unavailable") from exc
-
+            except IntegrityError as exc:
+                session.rollback()
+                if self.get_by_username(user.username) is not None:
+                    raise DuplicateUsername("Username already exists") from exc
+                raise StorageUnavailable("Database unavailable") from exc
         return user
 
     def ready(self) -> bool:
         try:
-            with Session(self.engine) as session:
+            with self._session() as session, session.begin():
                 session.execute(select(DevUser.id).limit(1))
-
             return True
-
-        except SQLAlchemyError:
+        except StorageUnavailable:
             return False

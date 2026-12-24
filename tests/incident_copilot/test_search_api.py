@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 from functools import partial
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 
 import pytest
 from fastapi import FastAPI
@@ -79,8 +79,8 @@ def app_with_registry(
                 dev,
                 search_registry=registry,
                 search_status=SearchStatus,
-                history=history,
-                metrics=metrics,
+                history=Mock(return_value=history) if history is not None else None,
+                metrics=Mock(return_value=metrics) if metrics is not None else None,
             )
 
     return create_app(settings, resources)
@@ -96,8 +96,8 @@ def authenticate(client: TestClient) -> dict[str, str]:
 
 def assert_no_writes(client: TestClient) -> None:
     resources = client.app.state.resources
-    resources.history.save.assert_not_called()
-    resources.metrics.save.assert_not_called()
+    resources.history.return_value.save.assert_not_called()
+    resources.metrics.return_value.save.assert_not_called()
 
 
 @pytest.fixture
@@ -205,9 +205,11 @@ def test_forward_selects_default_and_serializes_exact_results(
     assert bm25.calls == [(QUERY, "matplotlib", 5)]
     assert bge.calls == []
     resources = search_client.app.state.resources
-    resources.history.save.assert_called_once()
-    history = resources.history.save.call_args.kwargs.copy()
-    assert history.pop("user_id") == resources.users.get_by_username("search-user").id
+    resources.history.return_value.save.assert_called_once()
+    history = resources.history.return_value.save.call_args.kwargs.copy()
+    with resources.session_factory() as session:
+        user = resources.users(session).get_by_username("search-user")
+        assert history.pop("user_id") == user.id
     assert history == response.json()
 
 
@@ -231,8 +233,8 @@ def test_forward_selects_explicit_hybrid(
     assert result["results"][0]["score"] == pytest.approx(2 / 61)
     assert all(searcher.calls == [(QUERY, "matplotlib", 50)] for searcher in searchers)
     resources = search_client.app.state.resources
-    resources.history.save.assert_called_once()
-    resources.metrics.save.assert_called_once_with(
+    resources.history.return_value.save.assert_called_once()
+    resources.metrics.return_value.save.assert_called_once_with(
         pipeline_id="hybrid", domain="matplotlib", duration_ms=2.5, status="success"
     )
 
@@ -260,8 +262,8 @@ def test_forward_empty_results_are_a_success(search_client, headers):
     assert response.json()["results"] == []
     assert response.json()["snapshot_id"] == SNAPSHOT
     resources = search_client.app.state.resources
-    assert resources.history.save.call_args.kwargs["results"] == []
-    assert resources.metrics.save.call_args.kwargs["status"] == "success"
+    assert resources.history.return_value.save.call_args.kwargs["results"] == []
+    assert resources.metrics.return_value.save.call_args.kwargs["status"] == "success"
 
 
 @pytest.mark.parametrize("token", [None, "invalid"])
@@ -356,9 +358,9 @@ def test_forward_records_unavailable_pipeline_as_a_search_error(settings):
         assert response.status_code == 503
         assert response.json() == {"detail": "search_unavailable"}
         resources = client.app.state.resources
-        resources.history.save.assert_not_called()
-        resources.metrics.save.assert_called_once()
-        assert resources.metrics.save.call_args.kwargs["status"] == "error"
+        resources.history.return_value.save.assert_not_called()
+        resources.metrics.return_value.save.assert_called_once()
+        assert resources.metrics.return_value.save.call_args.kwargs["status"] == "error"
 
 
 def test_forward_returns_503_with_empty_registry(settings):
@@ -429,9 +431,9 @@ def test_forward_hides_component_error_details(
     with TestClient(search_app, raise_server_exceptions=False) as client:
         response = client.post("/forward", json=BODY, headers=authenticate(client))
         resources = client.app.state.resources
-        resources.history.save.assert_not_called()
-        resources.metrics.save.assert_called_once()
-        assert resources.metrics.save.call_args.kwargs["status"] == "error"
+        resources.history.return_value.save.assert_not_called()
+        resources.metrics.return_value.save.assert_called_once()
+        assert resources.metrics.return_value.save.call_args.kwargs["status"] == "error"
 
     assert response.status_code == status
     assert response.text == body
@@ -443,14 +445,16 @@ def test_failed_error_metric_preserves_original_search_error(
     bm25, _ = searchers
     bm25.error = SearchUnavailable("Index missing")
     resources = search_client.app.state.resources
-    resources.metrics.save.side_effect = StorageUnavailable("Database unavailable")
+    resources.metrics.return_value.save.side_effect = StorageUnavailable(
+        "Database unavailable"
+    )
 
     response = search_client.post("/forward", json=BODY, headers=headers)
 
     assert response.status_code == 503
     assert response.json() == {"detail": "search_unavailable"}
-    resources.history.save.assert_not_called()
-    resources.metrics.save.assert_called_once()
+    resources.history.return_value.save.assert_not_called()
+    resources.metrics.return_value.save.assert_called_once()
 
 
 def test_search_routes_are_documented_with_the_correct_auth_requirements(client):

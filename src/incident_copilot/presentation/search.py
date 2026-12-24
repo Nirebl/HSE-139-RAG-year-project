@@ -4,11 +4,16 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.json_schema import SkipJsonSchema
 
+from incident_copilot.application.interfaces import SearchRecorder
 from incident_copilot.application.search import SearchService
 from incident_copilot.domain.exceptions import SearchUnavailable
 from incident_copilot.domain.search import SearchRequest, SearchResult
 from incident_copilot.domain.users import User
-from incident_copilot.presentation.dependencies import get_current_user, get_resources
+from incident_copilot.presentation.dependencies import (
+    get_current_user,
+    get_resources,
+    get_search_recorder,
+)
 from incident_copilot.runtime import Resources
 
 router = APIRouter(tags=["Search"])
@@ -98,6 +103,7 @@ def forward(
     body: ForwardRequest,
     user: Annotated[User, Depends(get_current_user)],
     resources: Annotated[Resources, Depends(get_resources)],
+    recorder: Annotated[SearchRecorder | None, Depends(get_search_recorder)],
 ) -> SearchResult:
     registry = resources.search_registry
     if registry is None:
@@ -113,5 +119,5 @@ def forward(
             pipeline_id=body.pipeline_id,
         ),
         user.id,
-        resources.search_recorder(),
+        recorder,
     )

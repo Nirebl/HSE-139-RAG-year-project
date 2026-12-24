@@ -4,7 +4,7 @@ from functools import partial
 
 from fastapi import FastAPI
 
-from incident_copilot.application.auth import AuthService
+from incident_copilot.application.auth import AuthSecurity
 from incident_copilot.config import Settings
 from incident_copilot.infrastructure.retrieval.factory import load_search
 from incident_copilot.infrastructure.security import (
@@ -45,8 +45,7 @@ def create_app(
             app.state.resources = resources
             app.state.settings = config
 
-            app.state.auth = AuthService(
-                resources.users,
+            app.state.auth_security = AuthSecurity(
                 Argon2PasswordHasher(),
                 JWTTokenService(config),
             )
