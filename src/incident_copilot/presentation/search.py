@@ -14,6 +14,8 @@ from incident_copilot.presentation.dependencies import (
     get_resources,
     get_search_recorder,
 )
+from incident_copilot.presentation.errors import UNAUTHORIZED, error_response
+from incident_copilot.presentation.pages import PageResponse
 from incident_copilot.runtime import Resources
 
 router = APIRouter(tags=["Search"])
@@ -32,6 +34,18 @@ class PipelineResponse(BaseModel):
 class ModelsResponse(BaseModel):
     default_pipeline: str | None
     pipelines: tuple[PipelineResponse, ...]
+
+
+class ForwardResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    query: str
+    domain: str
+    top_k: int
+    pipeline_id: str
+    pipeline_version: str
+    snapshot_id: str
+    results: list[PageResponse]
 
 
 class ForwardRequest(BaseModel):
@@ -84,6 +98,7 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
 
 @router.post(
     "/forward",
+    response_model=ForwardResponse,
     summary="Search documentation and save the ranked pages to your history",
     description=(
         "Use a bearer token from POST /auth/token. Select a domain and optionally a pipeline "
@@ -91,12 +106,15 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
         "the stored pages and DELETE /history removes the user's history."
     ),
     responses={
-        401: {"description": "Missing or invalid bearer token"},
-        422: {
-            "description": "Invalid request, unknown domain or pipeline, or excessive result limit"
+        401: UNAUTHORIZED,
+        422: error_response(
+            "Invalid request, unknown domain or pipeline, or excessive result limit"
+        ),
+        503: error_response("search_unavailable or storage_unavailable"),
+        500: {
+            "description": "Unexpected search failure",
+            "content": {"text/plain": {"schema": {"type": "string"}}},
         },
-        503: {"description": "search_unavailable or storage_unavailable"},
-        500: {"description": "Unexpected search failure"},
     },
 )
 def forward(

@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 from incident_copilot.domain.exceptions import StorageUnavailable
 from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
 from incident_copilot.presentation.dependencies import get_metrics
+from incident_copilot.presentation.errors import STORAGE_UNAVAILABLE
 
 router = APIRouter(tags=["Stats"])
 
@@ -27,7 +28,7 @@ class StatsResponse(BaseModel):
     duration_ms: DurationStats
 
 
-@router.get("/stats")
+@router.get("/stats", responses={503: STORAGE_UNAVAILABLE})
 def read_stats(
     metrics: Annotated[SqlMetricsRepository | None, Depends(get_metrics)],
 ) -> StatsResponse:

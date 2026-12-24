@@ -8,6 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from incident_copilot.application.auth import USERNAME_PATTERN, AuthService
 from incident_copilot.domain.users import Role
 from incident_copilot.presentation.dependencies import get_auth_service
+from incident_copilot.presentation.errors import (
+    INVALID_REQUEST,
+    STORAGE_UNAVAILABLE,
+    UNAUTHORIZED,
+    error_response,
+)
 
 router = APIRouter(
     prefix="/auth",
@@ -37,6 +43,11 @@ class TokenResponse(BaseModel):
     "/register",
     response_model=UserResponse,
     status_code=201,
+    responses={
+        409: error_response("duplicate_username"),
+        422: INVALID_REQUEST,
+        503: STORAGE_UNAVAILABLE,
+    },
 )
 def register(
     body: RegisterRequest,
@@ -54,6 +65,7 @@ def register(
 @router.post(
     "/token",
     response_model=TokenResponse,
+    responses={401: UNAUTHORIZED, 422: INVALID_REQUEST, 503: STORAGE_UNAVAILABLE},
 )
 def token(
     response: Response,

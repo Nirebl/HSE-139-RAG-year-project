@@ -35,7 +35,16 @@ from incident_copilot.runtime import database_resources
 
 TEST_DATABASE = "incident_copilot_test"
 PASSWORD = "ExamplePassword123"
-PAGE = [{"rank": 1, "title": "Colormap normalization"}]
+PAGE = [
+    {
+        "page_id": "matplotlib:normalization",
+        "score": 1.5,
+        "rank": 1,
+        "title": "Colormap normalization",
+        "url": None,
+        "snippet": None,
+    }
+]
 
 
 @pytest.fixture(scope="module")
@@ -105,6 +114,22 @@ def test_users_are_stored_in_database(db_client):
 def test_history_requires_token(db_client):
     assert db_client.get("/history").status_code == 401
     assert db_client.delete("/history").status_code == 401
+
+
+def test_history_preserves_legacy_pages_without_inventing_missing_fields(db_client):
+    user_id, headers = sign_up(db_client, "legacy-user")
+    legacy = [
+        {"rank": 1, "title": "Colormap normalization"},
+        {"rank": 2, "page_id": "matplotlib:colors", "snippet": None},
+    ]
+    with db_client.app.state.resources.session_factory() as session:
+        SqlHistoryRepository(session).save(
+            user_id, "legacy", "matplotlib", 5, "bge", "1", "565cb6c", legacy
+        )
+
+    response = db_client.get("/history", headers=headers)
+    assert response.status_code == 200
+    assert response.json()[0]["results"] == legacy
 
 
 def test_history_filter_and_pagination(db_client):
@@ -230,6 +255,8 @@ class FixtureSearcher:
     def search(self, query: str, domain: str, top_k: int) -> IndexSearchResult:
         if query == "Unavailable":
             raise SearchUnavailable("Index temporarily unavailable")
+        if query == "No matches":
+            return IndexSearchResult("fixture-snapshot", ())
         page = SearchPage(
             page_id=f"{domain}:normalization",
             rank=1,
@@ -258,14 +285,15 @@ def forward_client(migrated_settings: Settings) -> Iterator[TestClient]:
         yield client
 
 
-def test_forward_saves_exact_history_and_counts_each_search_once(forward_client):
+@pytest.mark.parametrize("query", [" Normalize a colormap ", "No matches"])
+def test_forward_saves_exact_history_and_counts_each_search_once(forward_client, query):
     client = forward_client
     assert client.get("/health").status_code == 200
     assert all(p["ready"] for p in client.get("/models").json()["pipelines"])
     _, first = sign_up(client, "first-user")
     _, second = sign_up(client, "second-user")
     body = {
-        "query": " Normalize a colormap ",
+        "query": query,
         "domain": "matplotlib",
         "pipeline_id": "hybrid",
     }
@@ -282,7 +310,10 @@ def test_forward_saves_exact_history_and_counts_each_search_once(forward_client)
     response = client.post("/forward", json=body, headers=first)
     assert response.status_code == 200
     result = response.json()
-    assert result["results"][0]["score"] == pytest.approx(2 / 61)
+    if query == "No matches":
+        assert result["results"] == []
+    else:
+        assert result["results"][0]["score"] == pytest.approx(2 / 61)
     failed = client.post(
         "/forward", json={**body, "query": "Unavailable"}, headers=first
     )

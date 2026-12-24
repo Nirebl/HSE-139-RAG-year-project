@@ -470,6 +470,66 @@ def test_search_routes_are_documented_with_the_correct_auth_requirements(client)
     assert request["properties"]["top_k"]["type"] == "integer"
 
 
+def test_openapi_documents_ranked_pages_and_legacy_history(client):
+    schemas = client.get("/openapi.json").json()["components"]["schemas"]
+    page = schemas["PageResponse"]
+    fields = page["properties"]
+    assert set(page["required"]) == {
+        "page_id",
+        "score",
+        "rank",
+        "title",
+        "url",
+        "snippet",
+    }
+    assert fields["page_id"]["type"] == "string"
+    assert fields["score"]["type"] == "number"
+    assert fields["rank"]["type"] == "integer"
+    for field in ("title", "url", "snippet"):
+        assert {item["type"] for item in fields[field]["anyOf"]} == {"string", "null"}
+
+    forward = schemas["ForwardResponse"]["properties"]["results"]
+    history = schemas["HistoryItem"]["properties"]["results"]
+    assert forward["type"] == history["type"] == "array"
+    assert forward["items"] == {"$ref": "#/components/schemas/PageResponse"}
+    assert forward["items"] in history["items"]["anyOf"]
+    assert schemas["LegacyHistoryPage"]["required"] == ["rank"]
+
+
+def test_openapi_documents_error_bodies_and_system_responses(client):
+    schema = client.get("/openapi.json").json()
+    paths = schema["paths"]
+    models = schema["components"]["schemas"]
+    assert models["ErrorResponse"]["required"] == ["detail"]
+    assert models["ErrorResponse"]["properties"]["detail"]["type"] == "string"
+    assert "HTTPValidationError" not in models
+    for path, method, codes in (
+        ("/auth/register", "post", ("409", "422", "503")),
+        ("/auth/token", "post", ("401", "422", "503")),
+        ("/forward", "post", ("401", "422", "503")),
+        ("/history", "get", ("401", "422", "503")),
+        ("/history", "delete", ("401", "503")),
+        ("/stats", "get", ("503",)),
+    ):
+        responses = paths[path][method]["responses"]
+        for code in codes:
+            body = responses[code]["content"]["application/json"]["schema"]
+            assert body == {"$ref": "#/components/schemas/ErrorResponse"}
+        if "401" in codes:
+            assert "WWW-Authenticate" in responses["401"]["headers"]
+
+    failure = paths["/forward"]["post"]["responses"]["500"]["content"]
+    assert failure == {"text/plain": {"schema": {"type": "string"}}}
+    assert models["LiveResponse"]["properties"]["status"]["const"] == "alive"
+    assert set(models["HealthChecks"]["required"]) == {
+        "database",
+        "default_pipeline",
+        "indexes",
+    }
+    health = paths["/health"]["get"]["responses"]
+    assert health["200"]["content"] == health["503"]["content"]
+
+
 def test_search_factory_runs_once_per_lifespan_and_releases_resources(
     settings, searchers
 ):

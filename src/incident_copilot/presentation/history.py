@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
@@ -11,8 +11,29 @@ from incident_copilot.presentation.dependencies import (
     get_current_user,
     get_history,
 )
+from incident_copilot.presentation.errors import (
+    INVALID_REQUEST,
+    STORAGE_UNAVAILABLE,
+    UNAUTHORIZED,
+)
+from incident_copilot.presentation.pages import PageResponse
 
-router = APIRouter(prefix="/history", tags=["History"])
+router = APIRouter(
+    prefix="/history",
+    tags=["History"],
+    responses={401: UNAUTHORIZED, 503: STORAGE_UNAVAILABLE},
+)
+
+
+class LegacyHistoryPage(BaseModel):
+    """Older JSONB rows may contain only a rank and some page metadata."""
+
+    rank: int
+    page_id: str | None = None
+    score: float | None = None
+    title: str | None = None
+    url: str | None = None
+    snippet: str | None = None
 
 
 class HistoryItem(BaseModel):
@@ -25,7 +46,7 @@ class HistoryItem(BaseModel):
     pipeline_id: str
     pipeline_version: str
     snapshot_id: str
-    results: list[dict[str, Any]]
+    results: list[PageResponse | LegacyHistoryPage]
     created_at: datetime
 
 
@@ -41,7 +62,7 @@ def require_history(
     return history
 
 
-@router.get("")
+@router.get("", responses={422: INVALID_REQUEST}, response_model_exclude_unset=True)
 def read_history(
     user: Annotated[User, Depends(get_current_user)],
     history: Annotated[SqlHistoryRepository, Depends(require_history)],

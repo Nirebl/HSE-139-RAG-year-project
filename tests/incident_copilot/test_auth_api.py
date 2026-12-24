@@ -167,7 +167,9 @@ def test_protected_routes(settings):
         assert private_response.status_code == 200
         assert private_response.json()["id"] == registration.json()["id"]
 
-        assert client.get("/test-admin", headers=headers).status_code == 403
+        denied = client.get("/test-admin", headers=headers)
+        assert denied.status_code == 403
+        assert denied.json() == {"detail": "permission_denied"}
 
         unknown = JWTTokenService(settings).create_access_token(uuid4())
 

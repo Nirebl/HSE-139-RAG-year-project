@@ -19,14 +19,24 @@ class InfoResponse(BaseModel):
     default_pipeline: str | None
 
 
+class LiveResponse(BaseModel):
+    status: Literal["alive"]
+
+
+class HealthChecks(BaseModel):
+    database: bool
+    default_pipeline: bool
+    indexes: bool
+
+
 class HealthResponse(BaseModel):
     status: Literal["ready", "not_ready"]
-    checks: dict[str, bool]
+    checks: HealthChecks
 
 
 @router.get("/live")
-def live() -> dict[str, str]:
-    return {"status": "alive"}
+def live() -> LiveResponse:
+    return LiveResponse(status="alive")
 
 
 @router.get("/info", response_model=InfoResponse)
@@ -58,13 +68,12 @@ def health(
 ) -> HealthResponse:
     search = resources.search_status()
 
-    checks = {
-        "database": users.ready(),
-        "default_pipeline": search.pipeline_ready,
-        "indexes": search.indexes_ready,
-    }
-
-    ready = all(checks.values())
+    checks = HealthChecks(
+        database=users.ready(),
+        default_pipeline=search.pipeline_ready,
+        indexes=search.indexes_ready,
+    )
+    ready = checks.database and checks.default_pipeline and checks.indexes
 
     if not ready:
         response.status_code = 503
