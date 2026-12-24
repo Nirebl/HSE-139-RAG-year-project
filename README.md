@@ -658,10 +658,12 @@ python -m mypy src/incident_copilot
 
 ### Тестирование и покрытие
 
-Укажите в `DATABASE_URL` адрес отдельного одноразового PostgreSQL с правом
-создавать базы. Фикстура `db_client` пересоздает `incident_copilot_test`
-на этом сервере. Тесты `/forward` создают базы с уникальными именами и
-проверяют миграции через `alembic upgrade head` и `alembic check`.
+Укажите в переменной окружения `DATABASE_URL` адрес отдельного одноразового
+PostgreSQL с правом создавать базы. Для каждого интеграционного теста
+фикстура создает базу с уникальным именем `cp4_test_<uuid>`, применяет
+`alembic upgrade head` и сверяет схему с ORM через `alembic check`.
+После теста фикстура удаляет только созданную ею базу. Без `DATABASE_URL`
+тесты, которым нужен PostgreSQL, пропускаются.
 
 ```bash
 python -m pytest tests/incident_copilot \

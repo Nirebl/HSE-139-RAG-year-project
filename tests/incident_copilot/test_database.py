@@ -10,7 +10,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import create_engine, delete, event, func, make_url, select, text
+from sqlalchemy import create_engine, event, func, make_url, select, text
 from sqlalchemy.orm import Session
 
 from incident_copilot.application.search_registry import SearchRegistry
@@ -20,7 +20,6 @@ from incident_copilot.domain.search import IndexSearchResult, SearchPage
 from incident_copilot.infrastructure.database.history import SqlHistoryRepository
 from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
 from incident_copilot.infrastructure.database.models import (
-    Base,
     SearchHistory,
     SearchMetric,
     User,
@@ -33,7 +32,6 @@ from incident_copilot.main import create_app
 from incident_copilot.presentation.dependencies import get_db_session
 from incident_copilot.runtime import database_resources
 
-TEST_DATABASE = "incident_copilot_test"
 PASSWORD = "ExamplePassword123"
 PAGE = [
     {
@@ -47,40 +45,9 @@ PAGE = [
 ]
 
 
-@pytest.fixture(scope="module")
-def test_url() -> Iterator[str]:
-    config = Settings(jwt_secret_key=SecretStr("a" * 40))
-    url = make_url(config.database_url.get_secret_value())
-    admin = create_engine(url, isolation_level="AUTOCOMMIT")
-    drop = text(f"DROP DATABASE IF EXISTS {TEST_DATABASE} WITH (FORCE)")
-
-    with admin.connect() as connection:
-        connection.execute(drop)
-        connection.execute(text(f"CREATE DATABASE {TEST_DATABASE}"))
-
-    yield url.set(database=TEST_DATABASE).render_as_string(hide_password=False)
-
-    with admin.connect() as connection:
-        connection.execute(drop)
-    admin.dispose()
-
-
 @pytest.fixture
-def db_client(test_url: str, settings: Settings) -> Iterator[TestClient]:
-    engine = create_engine(test_url)
-    Base.metadata.create_all(engine)
-    with engine.begin() as connection:
-        for table in (SearchHistory, SearchMetric, User):
-            connection.execute(delete(table))
-    engine.dispose()
-
-    config = settings.model_copy(
-        update={
-            "database_url": SecretStr(test_url),
-            "allow_development_storage": False,
-        }
-    )
-    with TestClient(create_app(config)) as client:
+def db_client(migrated_settings: Settings) -> Iterator[TestClient]:
+    with TestClient(create_app(migrated_settings)) as client:
         yield client
 
 
@@ -243,7 +210,7 @@ def migrated_settings(settings: Settings) -> Iterator[Settings]:
     if not database_url:
         pytest.skip("Set DATABASE_URL to a disposable PostgreSQL instance")
     admin_url = make_url(database_url)
-    name = f"cp4_forward_{uuid4().hex}"
+    name = f"cp4_test_{uuid4().hex}"
     url = admin_url.set(database=name).render_as_string(hide_password=False)
     admin = create_engine(admin_url, isolation_level="AUTOCOMMIT")
     try:
