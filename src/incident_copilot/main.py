@@ -55,6 +55,12 @@ def create_app(
     app = FastAPI(
         title=config.app_name,
         version=config.app_version,
+        description=(
+            "Search Matplotlib, Blender and QGIS documentation. "
+            "Register with POST /auth/register, then use Authorize with your username "
+            "and password. Swagger UI requests a bearer token from POST /auth/token. "
+            "POST /forward returns ranked pages and saves them to your history."
+        ),
         lifespan=lifespan,
     )
 

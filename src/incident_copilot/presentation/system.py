@@ -43,12 +43,27 @@ class HealthResponse(BaseModel):
     checks: HealthChecks
 
 
-@router.get("/live")
+@router.get(
+    "/live",
+    summary="Check HTTP liveness",
+    description=(
+        "Public. No input. Returns alive while the HTTP application is running, "
+        "including during a database or index outage."
+    ),
+)
 def live() -> LiveResponse:
     return LiveResponse(status="alive")
 
 
-@router.get("/info", response_model=InfoResponse)
+@router.get(
+    "/info",
+    summary="Describe the search service",
+    description=(
+        "Public. No input. Returns the service version, search task, model and its role, "
+        "domains, default pipeline and readiness of each configured method."
+    ),
+    response_model=InfoResponse,
+)
 def info(
     request: Request,
     resources: Annotated[Resources, Depends(get_resources)],
@@ -77,8 +92,13 @@ def info(
 
 @router.get(
     "/health",
+    summary="Check readiness for the default search",
+    description=(
+        "Public. No input. Returns the database, default pipeline and index checks. "
+        "HTTP 200 means all checks passed. HTTP 503 includes the failed checks."
+    ),
     response_model=HealthResponse,
-    responses={503: {"model": HealthResponse}},
+    responses={503: {"model": HealthResponse, "description": "Service not ready"}},
 )
 def health(
     response: Response,

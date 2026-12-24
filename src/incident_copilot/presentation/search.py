@@ -61,7 +61,8 @@ class ForwardRequest(BaseModel):
     pipeline_id: str | None = Field(
         default=None,
         min_length=1,
-        description="Omit to use the default from GET /models.",
+        description="Choose bm25, bge or hybrid. Omit to use the default from GET /models.",
+        examples=["hybrid"],
     )
     top_k: Annotated[int, Field(ge=1)] | SkipJsonSchema[None] = Field(
         default_factory=lambda: None,
@@ -95,7 +96,15 @@ def pipeline_catalogue(resources: Resources) -> ModelsResponse:
     )
 
 
-@router.get("/models", summary="List configured search pipelines and readiness")
+@router.get(
+    "/models",
+    summary="List configured search pipelines",
+    description=(
+        "Public. No input. Returns the default pipeline and each method's ID, version, "
+        "description, supported domains and readiness. A pipeline is ready when all "
+        "required indexes are available in every listed domain."
+    ),
+)
 def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
     return pipeline_catalogue(resources)
 
@@ -105,9 +114,11 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
     response_model=ForwardResponse,
     summary="Search documentation and save the ranked pages to your history",
     description=(
-        "Use a bearer token from POST /auth/token. Select a domain and optionally a pipeline "
-        "from GET /models. An empty result is a successful search. GET /history returns "
-        "the stored pages and DELETE /history removes the user's history."
+        "Bearer token required. Send a JSON query and domain. Optionally select a pipeline "
+        "from GET /models and a result limit. The response includes the resolved pipeline, "
+        "corpus snapshot and ranked pages. An empty list is a successful search. "
+        "The service saves the result to your history. Invalid input returns 422. "
+        "Unavailable search or storage returns 503."
     ),
     responses={
         401: UNAUTHORIZED,

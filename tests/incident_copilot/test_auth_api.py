@@ -129,6 +129,38 @@ def test_login_missing_form(client):
     assert client.post("/auth/token", data={}).status_code == 422
 
 
+def test_swagger_documents_password_flow_and_protected_operations(client):
+    docs = client.get("/docs")
+    assert docs.status_code == 200
+    assert "SwaggerUIBundle" in docs.text
+    schema = client.get("/openapi.json").json()
+    components = schema["components"]
+    oauth = components["securitySchemes"]["OAuth2PasswordBearer"]
+    assert oauth["type"] == "oauth2"
+    assert oauth["flows"]["password"]["tokenUrl"] == "/auth/token"
+    paths = schema["paths"]
+    assert set(paths["/auth/register"]["post"]["requestBody"]["content"]) == {
+        "application/json"
+    }
+    form = paths["/auth/token"]["post"]["requestBody"]["content"]
+    ref = form["application/x-www-form-urlencoded"]["schema"]["$ref"]
+    fields = components["schemas"][ref.split("/")[-1]]
+    assert set(fields["required"]) == {"username", "password"}
+    protected = {("/forward", "post"), ("/history", "get"), ("/history", "delete")}
+    operations = {
+        (path, method): operation
+        for path, methods in paths.items()
+        for method, operation in methods.items()
+    }
+    assert len(operations) == 10
+    for key, operation in operations.items():
+        assert operation["summary"] and operation["description"]
+        if key in protected:
+            assert operation["security"] == [{"OAuth2PasswordBearer": []}]
+        else:
+            assert "security" not in operation
+
+
 def test_protected_routes(settings):
     app = create_app(settings)
 

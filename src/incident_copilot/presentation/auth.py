@@ -24,8 +24,14 @@ router = APIRouter(
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    username: str = Field(pattern=f"^{USERNAME_PATTERN}$")
-    password: str = Field(min_length=12, max_length=128)
+    username: str = Field(
+        pattern=f"^{USERNAME_PATTERN}$",
+        description="3 to 64 characters. Start with a letter or digit.",
+        examples=["demo-user"],
+    )
+    password: str = Field(
+        min_length=12, max_length=128, description="12 to 128 characters."
+    )
 
 
 class UserResponse(BaseModel):
@@ -41,6 +47,12 @@ class TokenResponse(BaseModel):
 
 @router.post(
     "/register",
+    summary="Register a user",
+    description=(
+        "Public. Send a JSON username and password. The response includes the user ID, "
+        "lowercase username and USER role. A duplicate username returns 409. "
+        "Invalid fields return 422."
+    ),
     response_model=UserResponse,
     status_code=201,
     responses={
@@ -64,6 +76,13 @@ def register(
 
 @router.post(
     "/token",
+    summary="Get a bearer token",
+    description=(
+        "Public. Submit username and password as an OAuth2 password form "
+        "(application/x-www-form-urlencoded). The response contains an access token "
+        "and its type. Invalid credentials return 401. Missing fields return 422. "
+        "In Swagger UI, use Authorize to send the token with protected requests."
+    ),
     response_model=TokenResponse,
     responses={401: UNAUTHORIZED, 422: INVALID_REQUEST, 503: STORAGE_UNAVAILABLE},
 )

@@ -28,7 +28,16 @@ class StatsResponse(BaseModel):
     duration_ms: DurationStats
 
 
-@router.get("/stats", responses={503: STORAGE_UNAVAILABLE})
+@router.get(
+    "/stats",
+    summary="Read aggregate search statistics",
+    description=(
+        "Public. No input. Returns total, successful and failed searches across all users. "
+        "Mean and p50, p90, p95 and p99 durations in milliseconds use successful searches "
+        "only. Durations are null until the first success. Unavailable storage returns 503."
+    ),
+    responses={503: STORAGE_UNAVAILABLE},
+)
 def read_stats(
     metrics: Annotated[SqlMetricsRepository | None, Depends(get_metrics)],
 ) -> StatsResponse:

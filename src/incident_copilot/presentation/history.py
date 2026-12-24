@@ -62,7 +62,17 @@ def require_history(
     return history
 
 
-@router.get("", responses={422: INVALID_REQUEST}, response_model_exclude_unset=True)
+@router.get(
+    "",
+    summary="Read your search history",
+    description=(
+        "Bearer token required. Optionally filter by domain and paginate with limit and "
+        "offset. Returns your searches, newest first, with their saved pages. "
+        "Invalid pagination returns 422. Unavailable storage returns 503."
+    ),
+    responses={422: INVALID_REQUEST},
+    response_model_exclude_unset=True,
+)
 def read_history(
     user: Annotated[User, Depends(get_current_user)],
     history: Annotated[SqlHistoryRepository, Depends(require_history)],
@@ -74,7 +84,15 @@ def read_history(
     return [HistoryItem.model_validate(row) for row in rows]
 
 
-@router.delete("")
+@router.delete(
+    "",
+    summary="Delete your search history",
+    description=(
+        "Bearer token required. No request body. Deletes all searches of the current "
+        "user and returns the number deleted. Aggregate statistics are retained. "
+        "Unavailable storage returns 503."
+    ),
+)
 def delete_history(
     user: Annotated[User, Depends(get_current_user)],
     history: Annotated[SqlHistoryRepository, Depends(require_history)],
