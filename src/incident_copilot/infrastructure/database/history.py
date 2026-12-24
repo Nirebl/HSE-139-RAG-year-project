@@ -3,7 +3,7 @@ from uuid import UUID
 
 from sqlalchemy import delete, select
 
-from incident_copilot.infrastructure.database.base import SqlRepository
+from incident_copilot.infrastructure.database.base import SqlRepository, transaction
 from incident_copilot.infrastructure.database.models import SearchHistory
 
 
@@ -19,20 +19,42 @@ class SqlHistoryRepository(SqlRepository):
         snapshot_id: str,
         results: list[dict[str, Any]],
     ) -> int:
-        with self._session() as session:
-            row = SearchHistory(
-                user_id=user_id,
-                query=query,
-                domain=domain,
-                top_k=top_k,
-                pipeline_id=pipeline_id,
-                pipeline_version=pipeline_version,
-                snapshot_id=snapshot_id,
-                results=results,
+        with transaction(self.session):
+            return self.add(
+                user_id,
+                query,
+                domain,
+                top_k,
+                pipeline_id,
+                pipeline_version,
+                snapshot_id,
+                results,
             )
-            session.add(row)
-            session.commit()
-            return row.id
+
+    def add(
+        self,
+        user_id: UUID,
+        query: str,
+        domain: str,
+        top_k: int,
+        pipeline_id: str,
+        pipeline_version: str,
+        snapshot_id: str,
+        results: list[dict[str, Any]],
+    ) -> int:
+        row = SearchHistory(
+            user_id=user_id,
+            query=query,
+            domain=domain,
+            top_k=top_k,
+            pipeline_id=pipeline_id,
+            pipeline_version=pipeline_version,
+            snapshot_id=snapshot_id,
+            results=results,
+        )
+        self.session.add(row)
+        self.session.flush()
+        return row.id
 
     def get_for_user(
         self, user_id: UUID, domain: str | None, limit: int, offset: int

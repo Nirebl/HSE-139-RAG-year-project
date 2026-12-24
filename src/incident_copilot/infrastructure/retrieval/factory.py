@@ -6,6 +6,7 @@ import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from incident_copilot.application.interfaces import PageSearcher
 from incident_copilot.application.search_configuration import ComponentId
@@ -22,6 +23,24 @@ from incident_copilot.infrastructure.search_configuration import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _bge_model_id(config: dict[str, Any]) -> str | None:
+    settings = config["baselines"].get("bge")
+    if isinstance(settings, dict):
+        model_id = settings.get("model_id")
+        if isinstance(model_id, str) and model_id.strip():
+            return model_id
+    return None
+
+
+def configured_registry() -> SearchRegistry:
+    """Expose the configured catalogue even when search is disabled or unavailable."""
+    try:
+        model_id = _bge_model_id(load_config(ROOT))
+    except (OSError, ValueError):
+        model_id = None
+    return SearchRegistry(load_search_configuration(), bge_model_id=model_id)
 
 
 @contextmanager
@@ -86,4 +105,4 @@ def load_search(root: Path = ROOT) -> Iterator[SearchRegistry]:
                 logger.warning("BGE index unavailable for %s: %s", domain, exc)
 
     logger.info("Loaded %d of %d search indexes", len(searchers), len(requested))
-    yield SearchRegistry(configuration, searchers)
+    yield SearchRegistry(configuration, searchers, bge_model_id=_bge_model_id(config))

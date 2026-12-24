@@ -1,5 +1,5 @@
 {
-  "default_pipeline": "bm25",
+  "default_pipeline": "hybrid",
   "default_top_k": 5,
   "max_top_k": 20,
   "pipelines": [

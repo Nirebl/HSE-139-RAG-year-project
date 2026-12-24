@@ -1,6 +1,9 @@
+from typing import Any
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from incident_copilot.domain.exceptions import (
     DomainError,
@@ -22,6 +25,24 @@ ERRORS: dict[type[Exception], tuple[int, str]] = {
 }
 
 
+class ErrorResponse(BaseModel):
+    detail: str
+
+
+def error_response(description: str) -> dict[str, Any]:
+    return {"model": ErrorResponse, "description": description}
+
+
+INVALID_REQUEST = error_response("invalid_request")
+STORAGE_UNAVAILABLE = error_response("storage_unavailable")
+UNAUTHORIZED = {
+    **error_response("Missing or invalid bearer token, or invalid credentials"),
+    "headers": {
+        "WWW-Authenticate": {"schema": {"type": "string", "example": "Bearer"}}
+    },
+}
+
+
 async def handle_domain_error(
     request: Request,
     exc: Exception,
@@ -32,7 +53,7 @@ async def handle_domain_error(
 
     return JSONResponse(
         status_code=status,
-        content={"detail": code},
+        content=ErrorResponse(detail=code).model_dump(),
         headers=headers,
     )
 
@@ -43,7 +64,7 @@ async def handle_validation_error(
 ) -> JSONResponse:
     return JSONResponse(
         status_code=422,
-        content={"detail": "invalid_request"},
+        content=ErrorResponse(detail="invalid_request").model_dump(),
     )
 
 

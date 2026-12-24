@@ -4,11 +4,18 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.json_schema import SkipJsonSchema
 
+from incident_copilot.application.interfaces import SearchRecorder
 from incident_copilot.application.search import SearchService
 from incident_copilot.domain.exceptions import SearchUnavailable
 from incident_copilot.domain.search import SearchRequest, SearchResult
 from incident_copilot.domain.users import User
-from incident_copilot.presentation.dependencies import get_current_user, get_resources
+from incident_copilot.presentation.dependencies import (
+    get_current_user,
+    get_resources,
+    get_search_recorder,
+)
+from incident_copilot.presentation.errors import UNAUTHORIZED, error_response
+from incident_copilot.presentation.pages import PageResponse
 from incident_copilot.runtime import Resources
 
 router = APIRouter(tags=["Search"])
@@ -29,6 +36,18 @@ class ModelsResponse(BaseModel):
     pipelines: tuple[PipelineResponse, ...]
 
 
+class ForwardResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    query: str
+    domain: str
+    top_k: int
+    pipeline_id: str
+    pipeline_version: str
+    snapshot_id: str
+    results: list[PageResponse]
+
+
 class ForwardRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
 
@@ -42,7 +61,8 @@ class ForwardRequest(BaseModel):
     pipeline_id: str | None = Field(
         default=None,
         min_length=1,
-        description="Omit to use the default from GET /models.",
+        description="Choose bm25, bge or hybrid. Omit to use the default from GET /models.",
+        examples=["hybrid"],
     )
     top_k: Annotated[int, Field(ge=1)] | SkipJsonSchema[None] = Field(
         default_factory=lambda: None,
@@ -57,8 +77,7 @@ class ForwardRequest(BaseModel):
         return value
 
 
-@router.get("/models", summary="List configured search pipelines and readiness")
-def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
+def pipeline_catalogue(resources: Resources) -> ModelsResponse:
     registry = resources.search_registry
     if registry is None:
         return ModelsResponse(default_pipeline=None, pipelines=())
@@ -77,27 +96,47 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
     )
 
 
+@router.get(
+    "/models",
+    summary="List configured search pipelines",
+    description=(
+        "Public. No input. Returns the default pipeline and each method's ID, version, "
+        "description, supported domains and readiness. A pipeline is ready when all "
+        "required indexes are available in every listed domain."
+    ),
+)
+def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
+    return pipeline_catalogue(resources)
+
+
 @router.post(
     "/forward",
+    response_model=ForwardResponse,
     summary="Search documentation and save the ranked pages to your history",
     description=(
-        "Use a bearer token from POST /auth/token. Select a domain and optionally a pipeline "
-        "from GET /models. An empty result is a successful search. GET /history returns "
-        "the stored pages and DELETE /history removes the user's history."
+        "Bearer token required. Send a JSON query and domain. Optionally select a pipeline "
+        "from GET /models and a result limit. The response includes the resolved pipeline, "
+        "corpus snapshot and ranked pages. An empty list is a successful search. "
+        "The service saves the result to your history. Invalid input returns 422. "
+        "Unavailable search or storage returns 503."
     ),
     responses={
-        401: {"description": "Missing or invalid bearer token"},
-        422: {
-            "description": "Invalid request, unknown domain or pipeline, or excessive result limit"
+        401: UNAUTHORIZED,
+        422: error_response(
+            "Invalid request, unknown domain or pipeline, or excessive result limit"
+        ),
+        503: error_response("search_unavailable or storage_unavailable"),
+        500: {
+            "description": "Unexpected search failure",
+            "content": {"text/plain": {"schema": {"type": "string"}}},
         },
-        503: {"description": "search_unavailable or storage_unavailable"},
-        500: {"description": "Unexpected search failure"},
     },
 )
 def forward(
     body: ForwardRequest,
     user: Annotated[User, Depends(get_current_user)],
     resources: Annotated[Resources, Depends(get_resources)],
+    recorder: Annotated[SearchRecorder | None, Depends(get_search_recorder)],
 ) -> SearchResult:
     registry = resources.search_registry
     if registry is None:
@@ -113,5 +152,5 @@ def forward(
             pipeline_id=body.pipeline_id,
         ),
         user.id,
-        resources.search_recorder(),
+        recorder,
     )

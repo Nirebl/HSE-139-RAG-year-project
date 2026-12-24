@@ -4,8 +4,9 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict
 
 from incident_copilot.domain.exceptions import StorageUnavailable
-from incident_copilot.presentation.dependencies import get_resources
-from incident_copilot.runtime import Resources
+from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
+from incident_copilot.presentation.dependencies import get_metrics
+from incident_copilot.presentation.errors import STORAGE_UNAVAILABLE
 
 router = APIRouter(tags=["Stats"])
 
@@ -27,13 +28,22 @@ class StatsResponse(BaseModel):
     duration_ms: DurationStats
 
 
-@router.get("/stats")
+@router.get(
+    "/stats",
+    summary="Read aggregate search statistics",
+    description=(
+        "Public. No input. Returns total, successful and failed searches across all users. "
+        "Mean and p50, p90, p95 and p99 durations in milliseconds use successful searches "
+        "only. Durations are null until the first success. Unavailable storage returns 503."
+    ),
+    responses={503: STORAGE_UNAVAILABLE},
+)
 def read_stats(
-    resources: Annotated[Resources, Depends(get_resources)],
+    metrics: Annotated[SqlMetricsRepository | None, Depends(get_metrics)],
 ) -> StatsResponse:
-    if resources.metrics is None:
+    if metrics is None:
         raise StorageUnavailable("Metrics storage is not configured")
-    stats = resources.metrics.get_stats()
+    stats = metrics.get_stats()
     return StatsResponse(
         total=stats.success + stats.errors,
         success=stats.success,

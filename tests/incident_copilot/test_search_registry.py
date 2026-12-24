@@ -26,7 +26,7 @@ def test_loads_bundled_configuration_outside_repository(monkeypatch, tmp_path):
     config = load_search_configuration()
 
     assert load_search_configuration() is config
-    assert config.default_pipeline == "bm25"
+    assert config.default_pipeline == "hybrid"
     assert (config.default_top_k, config.max_top_k) == (5, 20)
     assert [(pipeline.id, pipeline.components) for pipeline in config.pipelines] == [
         ("bm25", ("bm25",)),
@@ -100,7 +100,8 @@ def test_resolves_default_and_explicit_pipeline_with_dependencies():
     )
 
     for pipeline_id, expected_id, expected_searchers in [
-        (None, "bm25", (bm25,)),
+        (None, "hybrid", (bm25, bge)),
+        ("bm25", "bm25", (bm25,)),
         ("bge", "bge", (bge,)),
         ("hybrid", "hybrid", (bm25, bge)),
     ]:
@@ -137,8 +138,8 @@ def test_unavailable_dependency_is_specific_to_pipeline_and_domain():
         {("bm25", "matplotlib"): bm25, ("bge", "qgis"): StubSearcher()},
     )
 
-    default = registry.resolve(SearchRequest("normalize", "matplotlib", 5))
-    assert registry.searchers_for(default, "matplotlib") == (bm25,)
+    lexical = registry.resolve(SearchRequest("normalize", "matplotlib", 5, "bm25"))
+    assert registry.searchers_for(lexical, "matplotlib") == (bm25,)
 
     for pipeline_id in ("bge", "hybrid"):
         pipeline = registry.resolve(

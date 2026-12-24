@@ -4,6 +4,8 @@
 
 > Годовой проект по теме **«RAG-система / дообучение LLM под домен»**
 
+[Запуск CP4](#быстрый-запуск) · [Проверка API](#проверка-api)
+
 ---
 
 ## 📌 Итоговая тема
@@ -355,10 +357,16 @@ Knowledge Base
 
 ## Backend CP4
 
-Ответственный: Нурсултан Кужагалиев.
+Сервис CP4 на FastAPI ищет страницы в документации Matplotlib, Blender и QGIS.
+`POST /forward` возвращает ранжированный список страниц с фрагментами текста.
+Генерация ответов и проверка кода относятся к [экспериментам CP3](rag-answer-generation/README.md).
 
-Backend Incident Copilot реализуется на FastAPI с разделением
-на Domain, Application, Infrastructure и Presentation.
+### Вклад команды в CP4
+
+- Нурсултан Кужагалиев реализовал каркас FastAPI, регистрацию, JWT, служебные маршруты, первоначальный Docker Compose и CI/CD.
+- Раушан Миннегулов разработал схему PostgreSQL, миграции Alembic, хранилище пользователей, историю, статистику и тесты БД.
+- Александр Крейденко подключил корпуса, BM25 и frozen BGE, подготовку и кеширование индексов, обновил Docker-сборку и автоматический запуск миграций.
+- Никита Тарасевич реализовал реестр пайплайнов, Hybrid RRF, API поиска и запись результатов. В финальных доработках внедрил сессии через Depends, атомарную запись, типизированные ответы, описание модели и документацию API.
 
 ### Требования
 
@@ -376,8 +384,8 @@ docker compose up --build -d --wait --wait-timeout 120
 curl http://127.0.0.1:8000/health
 ```
 
-При первой сборке Docker скачивает зависимости и веса BGE, проверяет
-SHA-256 и строит индексы BGE на CPU. Это занимает несколько минут.
+Для первой сборки нужен доступ к сети. Docker загружает зависимости и
+веса BGE, проверяет SHA-256 и строит индексы BGE на CPU.
 При запуске контейнер применяет миграции Alembic и загружает поиск.
 Для работы с готовым образом доступ к Hugging Face и GPU не нужны.
 
@@ -404,49 +412,97 @@ SHA-256 и строит индексы BGE на CPU. Это занимает н�
 
 ### API
 
-| Метод | Маршрут | Доступ |
-|---|---|---|
-| POST | /auth/register | Public |
-| POST | /auth/token | Public |
-| GET | /info | Public |
-| GET | /live | Public |
-| GET | /health | Public |
-| GET | /models | Public |
-| POST | /forward | JWT |
+| Метод | Маршрут | Доступ | Результат |
+|---|---|---|---|
+| POST | `/auth/register` | Публичный | Создает пользователя и возвращает ID, имя и роль |
+| POST | `/auth/token` | Публичный | Выдает JWT по имени и паролю |
+| GET | `/info` | Публичный | Описывает задачу, модель и методы поиска |
+| GET | `/live` | Публичный | Проверяет доступность HTTP-приложения |
+| GET | `/health` | Публичный | Проверяет базу, основной пайплайн и индексы |
+| GET | `/models` | Публичный | Перечисляет пайплайны, домены и готовность |
+| POST | `/forward` | JWT | Возвращает ранжированные страницы и сохраняет поиск |
+| GET | `/history` | JWT | Возвращает историю текущего пользователя |
+| DELETE | `/history` | JWT | Удаляет историю текущего пользователя и возвращает число записей |
+| GET | `/stats` | Публичный | Возвращает общие счетчики и время успешных поисков |
 
-### Регистрация
+### Проверка API
+
+После [быстрого запуска](#быстрый-запуск) выполните команды в одной
+оболочке Bash. Каждый запуск создает отдельного пользователя со случайным
+паролем. Удаление истории в конце касается только этого пользователя.
 
 ```bash
-curl -X POST http://localhost:8000/auth/register \
+set -euo pipefail
+API=http://127.0.0.1:8000
+USER_NAME="demo-$(python3.12 -c 'import secrets; print(secrets.token_hex(6))')"
+PASSWORD="$(python3.12 -c 'import secrets; print(secrets.token_hex(16))')"
+
+curl -fsS "$API/health" | python3.12 -m json.tool
+curl -fsS "$API/auth/register" \
     -H "Content-Type: application/json" \
-    -d '{
-        "username": "nursultan",
-        "password": "ExamplePassword123"
-    }'
+    -d "{\"username\":\"$USER_NAME\",\"password\":\"$PASSWORD\"}" | python3.12 -m json.tool
+
+TOKEN=$(curl -fsS "$API/auth/token" \
+    --data-urlencode "username=$USER_NAME" \
+    --data-urlencode "password=$PASSWORD" \
+    | python3.12 -c 'import json, sys; print(json.load(sys.stdin)["access_token"])')
+
+curl -fsS "$API/models" | python3.12 -m json.tool
+curl -fsS "$API/forward" \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"query":"How to normalize a colormap?","domain":"matplotlib","pipeline_id":"hybrid","top_k":1}' \
+    | python3.12 -m json.tool
+
+curl -fsS "$API/history?domain=matplotlib&limit=10" \
+    -H "Authorization: Bearer $TOKEN" | python3.12 -m json.tool
+curl -fsS -X DELETE "$API/history" \
+    -H "Authorization: Bearer $TOKEN" | python3.12 -m json.tool
+curl -fsS "$API/stats" | python3.12 -m json.tool
+unset TOKEN PASSWORD
 ```
 
-### Получение токена
+В [Swagger UI](http://127.0.0.1:8000/docs) откройте `POST /auth/register`,
+нажмите **Try it out**, задайте имя и пароль и выполните запрос.
+После ответа 201 нажмите **Authorize**, введите те же данные в форму
+OAuth2 password и подтвердите вход. Swagger отправит форму на
+`POST /auth/token` и добавит заголовок `Authorization: Bearer` с JWT
+к защищенным операциям. Для ручного вызова `/auth/token` используйте
+`application/x-www-form-urlencoded`.
 
-```bash
-curl -X POST http://localhost:8000/auth/token \
-    -H "Content-Type: application/x-www-form-urlencoded" \
-    --data-urlencode "username=nursultan" \
-    --data-urlencode "password=ExamplePassword123"
+Пример ответа `POST /forward` из локального запуска с Hybrid и `top_k=1`.
+
+```json
+{
+  "query": "How to normalize a colormap?",
+  "domain": "matplotlib",
+  "top_k": 1,
+  "pipeline_id": "hybrid",
+  "pipeline_version": "1",
+  "snapshot_id": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+  "results": [
+    {
+      "page_id": "matplotlib:users/explain/colors/colormapnorms",
+      "score": 0.03252247488101534,
+      "rank": 1,
+      "title": "Colormap normalization",
+      "url": "https://matplotlib.org/3.10.7/users/explain/colors/colormapnorms.html",
+      "snippet": "matplotlib.colors.Normalize() . Artists that map data to color pass the arguments vmin and vmax to construct a matplotlib.colors.Normalize() instance, then call it: >>> import matplotlib as mpl >>> norm = mpl . colors . Normalize ( vmin =- 1 , vmax = 1 ) >>> norm ( 0 ) 0.5 However, there are sometimes cases where it is useful to map data to colormaps in a non-linear fashion."
+    }
+  ]
+}
 ```
-
-JWT передается в защищенные маршруты через заголовок
-Authorization со схемой Bearer.
 
 ### Поиск по документации
 
 Пайплайны описаны в [search_pipelines.json](src/incident_copilot/search_pipelines.json).
 При запуске сервис загружает конфигурацию из пакета. `GET /models`
 показывает ID, версию, описание, домены и готовность каждого
-пайплайна во всех заявленных доменах. `GET /info` возвращает общий список доменов
-и тот же метод по умолчанию.
+пайплайна во всех заявленных доменах. `GET /info` возвращает общий список доменов,
+метод по умолчанию, сведения о модели BGE и готовность каждого пайплайна.
 
 Доступны `matplotlib`, `blender` и `qgis`. По умолчанию используется
-лексический поиск `bm25`. Для семантического поиска укажите `bge`.
+`hybrid`. Для лексического поиска укажите `bm25`, для семантического `bge`.
 Пайплайн `hybrid` запрашивает по 50 кандидатов у обоих компонентов
 и объединяет их по RRF с параметром 60. Оба индекса должны относиться
 к одному снимку корпуса. При равных оценках страницы упорядочиваются
@@ -469,8 +525,6 @@ Authorization со схемой Bearer.
 
 ### Индексы и frozen BGE
 
-Ответственный за подготовку данных и индексы — Александр Крейденко.
-
 [Фабрика поиска](src/incident_copilot/infrastructure/retrieval/factory.py)
 использует три корпуса из [CP3](config/dl_retrieval.json) — 663 страницы,
 9 610 фрагментов. Для каждого домена она создаёт BM25 и загружает
@@ -486,8 +540,9 @@ Authorization со схемой Bearer.
 отсутствующая или повреждённая матрица пересоздаётся. Изменения корпуса,
 параметров модели или версий библиотек меняют ключ кеша.
 
-Если при старте веса недоступны, BM25 продолжает работать. Запросы к `bge` и `hybrid`
-возвращают `503`. Для проверки конкретного метода используйте `GET /models`.
+Если при старте веса недоступны, явно выбранный `bm25` продолжает работать
+при готовом индексе. Запросы к `bge` и `hybrid` возвращают `503`.
+Для проверки конкретного метода используйте `GET /models`.
 
 ### Проверки состояния
 
@@ -498,7 +553,7 @@ GET /health проверяет готовность базы данных, ос�
 
 Если база и все индексы метода по умолчанию доступны, `GET /health`
 возвращает `200`, иначе `503`. При рабочем BM25 и недоступном BGE
-статус `/health` останется `200`, пока BM25 выбран по умолчанию.
+статус `/health` будет `503`, поскольку Hybrid требует оба компонента.
 `POST /forward` проверяет выбранный метод в запрошенном домене.
 
 ### Smoke-тест и сверка с CP3
@@ -563,7 +618,7 @@ python -m alembic upgrade head
 python -m uvicorn incident_copilot.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Для разработки только с BM25 достаточно `requirements-dev.txt`.
+Для разработки только с явно выбранным `bm25` достаточно `requirements-dev.txt`.
 В этом случае пропустите загрузку весов, подготовку матриц и проверку с `CP4_TEST_BGE=1`.
 
 ### Форматирование
@@ -603,14 +658,14 @@ python -m mypy src/incident_copilot
 
 ### Тестирование и покрытие
 
-Используйте выделенный тестовый экземпляр PostgreSQL. Тесты пересоздают
-базу `incident_copilot_test`. Если `.env` создан через `scripts/create_cp4_env.py`,
-команды ниже используют локальный PostgreSQL из Compose. Переменная `DATABASE_URL`
-нужна и в окружении процесса, иначе Pytest пропустит часть проверок `/forward`.
+Укажите в переменной окружения `DATABASE_URL` адрес отдельного одноразового
+PostgreSQL с правом создавать базы. Для каждого интеграционного теста
+фикстура создает базу с уникальным именем `cp4_test_<uuid>`, применяет
+`alembic upgrade head` и сверяет схему с ORM через `alembic check`.
+После теста фикстура удаляет только созданную ею базу. Без `DATABASE_URL`
+тесты, которым нужен PostgreSQL, пропускаются.
 
 ```bash
-docker compose up -d --wait db
-export DATABASE_URL="$(python -c 'from dotenv import dotenv_values; print(dotenv_values(".env")["DATABASE_URL"])')"
 python -m pytest tests/incident_copilot \
     --cov=incident_copilot \
     --cov-branch \
@@ -655,8 +710,6 @@ docker compose down
 
 ## База данных, история и статистика
 
-Ответственный: Раушан Миннегулов.
-
 Данные хранятся в PostgreSQL. Таблицы описаны через SQLAlchemy,
 схема создается миграциями Alembic.
 
@@ -677,47 +730,20 @@ docker compose down
 При [запуске API на хосте](#локальная-разработка) примените миграции
 перед стартом приложения.
 
-### Маршруты
-
-| Метод | Маршрут | Доступ | Действие |
-|---|---|---|---|
-| GET | /history | JWT | Своя история, новые записи сверху |
-| DELETE | /history | JWT | Удаление своей истории, возвращает число удаленных записей |
-| GET | /stats | Public | Число вызовов, ошибки, среднее время и квантили p50, p90, p95, p99 |
+### История и статистика
 
 Параметры GET /history: domain (раздел документации),
 limit (от 1 до 100, по умолчанию 20) и offset (сколько записей пропустить).
 
-Среднее время и квантили считаются только по успешным поискам.
-Если замеров нет, счетчики равны нулю, а длительности равны null.
+Для новых записей `GET /history` возвращает страницы в том же формате,
+что и `POST /forward`. В старых записях могут отсутствовать `page_id`,
+`score` и другие поля страницы. Сервис возвращает только сохраненные
+поля и сохраняет явные значения `null`.
 
-### Примеры запросов
-
-Для полного сценария нужен зарегистрированный пользователь, готовый
-поиск и основная БД. Получите токен и выполните поиск. Последний запрос
-к `DELETE /history` удаляет всю историю текущего пользователя.
-
-```bash
-TOKEN=$(curl -s -X POST http://localhost:8000/auth/token \
-    --data-urlencode "username=nursultan" \
-    --data-urlencode "password=ExamplePassword123" \
-    | python -c "import json, sys; print(json.load(sys.stdin)['access_token'])")
-
-curl http://localhost:8000/models
-
-curl -X POST http://localhost:8000/forward \
-    -H "Authorization: Bearer $TOKEN" \
-    -H "Content-Type: application/json" \
-    -d '{"query":"How to normalize a colormap?","domain":"matplotlib","top_k":5}'
-
-curl "http://localhost:8000/history?domain=matplotlib&limit=10" \
-    -H "Authorization: Bearer $TOKEN"
-
-curl -X DELETE http://localhost:8000/history \
-    -H "Authorization: Bearer $TOKEN"
-
-curl http://localhost:8000/stats
-```
+Счетчик `total` равен сумме `success` и `errors`. Среднее время и квантили
+p50, p90, p95 и p99 рассчитываются по успешным поискам. PostgreSQL использует
+`percentile_cont` с линейной интерполяцией. До первого успешного поиска
+все значения в `duration_ms` равны `null`.
 
 ### Сохранение поиска
 
@@ -729,37 +755,20 @@ curl http://localhost:8000/stats
 `duration_ms` измеряется монотонным таймером от начала проверки
 готовности пайплайна до формирования выдачи или ошибки поиска.
 Время авторизации, валидации, записи в БД и передачи ответа по сети
-исключено. Запросы, отклонённые с HTTP 401 или 422 до начала поиска,
-в статистику не попадают. Один вызов `hybrid` даёт один замер.
+исключено. Запросы, отклоненные с HTTP 401 или 422 до начала поиска,
+в статистику не попадают. Один вызов `hybrid` дает один замер.
 
 При успехе сохраняются точная выдача, включая пустой список, и метрика
 `success`. При ошибке поиска сохраняется только метрика `error`.
-Если её запись тоже завершится ошибкой, клиент получит исходную ошибку поиска.
+Если ее запись тоже завершится ошибкой, клиент получит исходную ошибку поиска.
 
-Адаптер сначала записывает историю, затем метрику. Репозитории выполняют
-два отдельных коммита. Если второй завершится ошибкой, клиент получит
-HTTP 503, а запись в истории уже будет доступна. Автоматического повтора
-записи нет.
+При успешном поиске `SearchRecords.save_success` записывает историю и
+метрику в одной транзакции. Сервис подтверждает транзакцию до ответа
+HTTP 200. При ошибке любой вставки PostgreSQL откатывает обе записи,
+а клиент получает HTTP 503 с кодом `storage_unavailable`.
 
-```python
-search_id = resources.history.save(
-    user_id=user.id,
-    query=query,
-    domain=domain,
-    top_k=top_k,
-    pipeline_id=pipeline_id,
-    pipeline_version=pipeline_version,
-    snapshot_id=snapshot_id,
-    results=results,
-)
-
-resources.metrics.save(
-    pipeline_id=pipeline_id,
-    domain=domain,
-    duration_ms=duration_ms,
-    status="success",
-)
-```
+Если связь с БД прерывается во время подтверждения транзакции, результат
+записи может остаться неизвестным. Сервис не повторяет запись автоматически.
 
 ### Изменение таблиц
 
@@ -770,16 +779,4 @@ resources.metrics.save(
 alembic revision --autogenerate -m "describe the change"
 
 alembic upgrade head
-```
-
-### Тесты
-
-Для полного набора укажите в `DATABASE_URL` одноразовый экземпляр
-PostgreSQL с правом создавать базы. Фикстура `db_client` пересоздаёт
-`incident_copilot_test`. Тесты `/forward` создают отдельные базы
-с уникальными именами, запускают в каждой `alembic upgrade head`
-и `alembic check` и удаляют их после проверки.
-
-```bash
-python -m pytest tests/incident_copilot -q
 ```

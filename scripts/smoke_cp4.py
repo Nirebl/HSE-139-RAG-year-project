@@ -46,6 +46,8 @@ def check_status(ready):
     info = request("/info")
     default = catalogue["default_pipeline"]
     assert default == info["default_pipeline"] and default in PIPELINES
+    assert info["pipelines"] == catalogue["pipelines"]
+    assert info["model"]["id"] and info["model"]["role"] and info["prediction"]
     pipelines = {p["id"]: p for p in catalogue["pipelines"]}
     for name in PIPELINES:
         assert pipelines[name]["ready"] is ready, f"Unexpected readiness for {name}"

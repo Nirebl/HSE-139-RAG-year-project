@@ -4,7 +4,7 @@ from functools import partial
 
 from fastapi import FastAPI
 
-from incident_copilot.application.auth import AuthService
+from incident_copilot.application.auth import AuthSecurity
 from incident_copilot.config import Settings
 from incident_copilot.infrastructure.retrieval.factory import load_search
 from incident_copilot.infrastructure.security import (
@@ -45,8 +45,7 @@ def create_app(
             app.state.resources = resources
             app.state.settings = config
 
-            app.state.auth = AuthService(
-                resources.users,
+            app.state.auth_security = AuthSecurity(
                 Argon2PasswordHasher(),
                 JWTTokenService(config),
             )
@@ -56,6 +55,12 @@ def create_app(
     app = FastAPI(
         title=config.app_name,
         version=config.app_version,
+        description=(
+            "Search Matplotlib, Blender and QGIS documentation. "
+            "Register with POST /auth/register, then use Authorize with your username "
+            "and password. Swagger UI requests a bearer token from POST /auth/token. "
+            "POST /forward returns ranked pages and saves them to your history."
+        ),
         lifespan=lifespan,
     )
 
