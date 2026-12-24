@@ -1,11 +1,19 @@
+import logging
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import replace
 from itertools import islice
+from time import monotonic_ns
+from uuid import UUID
 
-from incident_copilot.application.search_configuration import RrfConfig
+from incident_copilot.application.interfaces import SearchRecorder
+from incident_copilot.application.search_configuration import PipelineConfig, RrfConfig
 from incident_copilot.application.search_registry import SearchRegistry
-from incident_copilot.domain.exceptions import InvalidInput, SearchUnavailable
+from incident_copilot.domain.exceptions import (
+    InvalidInput,
+    SearchUnavailable,
+    StorageUnavailable,
+)
 from incident_copilot.domain.search import (
     IndexSearchResult,
     SearchPage,
@@ -13,17 +21,47 @@ from incident_copilot.domain.search import (
     SearchResult,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class SearchService:
     def __init__(self, registry: SearchRegistry) -> None:
         self._registry = registry
 
     def search(self, request: SearchRequest) -> SearchResult:
+        return self._execute(request, self._resolve(request))
+
+    def forward(
+        self, request: SearchRequest, user_id: UUID, recorder: SearchRecorder | None
+    ) -> SearchResult:
+        pipeline = self._resolve(request)
+        if recorder is None:
+            raise StorageUnavailable("Search history and metrics are required")
+
+        started = monotonic_ns()
+        try:
+            result = self._execute(request, pipeline)
+        except Exception:
+            duration_ms = (monotonic_ns() - started) / 1_000_000
+            try:
+                recorder.save_error(pipeline.id, request.domain, duration_ms)
+            except Exception:
+                logger.error("Could not save search error metric")
+            raise
+
+        duration_ms = (monotonic_ns() - started) / 1_000_000
+        recorder.save_success(user_id, result, duration_ms)
+        return result
+
+    def _resolve(self, request: SearchRequest) -> PipelineConfig:
         max_top_k = self._registry.configuration.max_top_k
         if not 1 <= request.top_k <= max_top_k:
             raise InvalidInput(f"top_k must be between 1 and {max_top_k}")
+        return self._registry.resolve(request)
 
-        pipeline = self._registry.resolve(request)
+    def _execute(
+        self, request: SearchRequest, pipeline: PipelineConfig
+    ) -> SearchResult:
         searchers = self._registry.searchers_for(pipeline, request.domain)
         rrf = pipeline.rrf
         if rrf is None:

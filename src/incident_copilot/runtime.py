@@ -4,7 +4,11 @@ from dataclasses import dataclass
 
 from sqlalchemy import create_engine
 
-from incident_copilot.application.interfaces import SearchStatus, UserRepository
+from incident_copilot.application.interfaces import (
+    SearchRecorder,
+    SearchStatus,
+    UserRepository,
+)
 from incident_copilot.application.search_registry import SearchRegistry
 from incident_copilot.config import Settings
 from incident_copilot.infrastructure.database.history import SqlHistoryRepository
@@ -14,6 +18,7 @@ from incident_copilot.infrastructure.dev_store import DevBase, DevUserRepository
 from incident_copilot.infrastructure.search_configuration import (
     load_search_configuration,
 )
+from incident_copilot.infrastructure.search_records import SearchRecords
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +33,11 @@ class Resources:
     def __post_init__(self) -> None:
         if self.search_registry is not None:
             object.__setattr__(self, "search_status", self.search_registry.status)
+
+    def search_recorder(self) -> SearchRecorder | None:
+        if self.history is None or self.metrics is None:
+            return None
+        return SearchRecords(self.history, self.metrics)
 
 
 type ResourceFactory = Callable[[Settings], AbstractContextManager[Resources]]

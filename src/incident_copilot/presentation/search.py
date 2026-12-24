@@ -7,6 +7,7 @@ from pydantic.json_schema import SkipJsonSchema
 from incident_copilot.application.search import SearchService
 from incident_copilot.domain.exceptions import SearchUnavailable
 from incident_copilot.domain.search import SearchRequest, SearchResult
+from incident_copilot.domain.users import User
 from incident_copilot.presentation.dependencies import get_current_user, get_resources
 from incident_copilot.runtime import Resources
 
@@ -67,14 +68,15 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
 
 @router.post(
     "/forward",
-    dependencies=[Depends(get_current_user)],
     responses={
         401: {"description": "Missing or invalid bearer token"},
-        503: {"description": "Search pipeline unavailable"},
+        503: {"description": "Search pipeline or required storage unavailable"},
     },
 )
 def forward(
-    body: ForwardRequest, resources: Annotated[Resources, Depends(get_resources)]
+    body: ForwardRequest,
+    user: Annotated[User, Depends(get_current_user)],
+    resources: Annotated[Resources, Depends(get_resources)],
 ) -> SearchResult:
     registry = resources.search_registry
     if registry is None:
@@ -82,11 +84,13 @@ def forward(
     top_k = (
         body.top_k if body.top_k is not None else registry.configuration.default_top_k
     )
-    return SearchService(registry).search(
+    return SearchService(registry).forward(
         SearchRequest(
             query=body.query,
             domain=body.domain,
             top_k=top_k,
             pipeline_id=body.pipeline_id,
-        )
+        ),
+        user.id,
+        resources.search_recorder(),
     )

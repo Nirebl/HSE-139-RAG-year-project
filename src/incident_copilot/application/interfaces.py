@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
-from incident_copilot.domain.search import IndexSearchResult
+from incident_copilot.domain.search import IndexSearchResult, SearchResult
 from incident_copilot.domain.users import User
 
 
@@ -26,6 +26,14 @@ class PageSearcher(Protocol):
     def search(self, query: str, domain: str, top_k: int) -> IndexSearchResult:
         """Return up to top_k ranked pages and the snapshot of the index used."""
         ...
+
+
+class SearchRecorder(Protocol):
+    def save_success(
+        self, user_id: UUID, result: SearchResult, duration_ms: float
+    ) -> None: ...
+
+    def save_error(self, pipeline_id: str, domain: str, duration_ms: float) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)

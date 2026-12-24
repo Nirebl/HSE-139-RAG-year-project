@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
+from unittest.mock import create_autospec
 
 import pytest
 from fastapi import FastAPI
@@ -9,8 +10,10 @@ from fastapi.testclient import TestClient
 from incident_copilot.application.interfaces import SearchStatus
 from incident_copilot.application.search_registry import SearchRegistry
 from incident_copilot.config import Settings
-from incident_copilot.domain.exceptions import SearchUnavailable
+from incident_copilot.domain.exceptions import SearchUnavailable, StorageUnavailable
 from incident_copilot.domain.search import IndexSearchResult, SearchPage
+from incident_copilot.infrastructure.database.history import SqlHistoryRepository
+from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
 from incident_copilot.infrastructure.search_configuration import (
     load_search_configuration,
 )
@@ -48,11 +51,32 @@ class StubSearcher:
         )
 
 
-def app_with_registry(settings: Settings, registry: SearchRegistry | None) -> FastAPI:
+def app_with_registry(
+    settings: Settings,
+    registry: SearchRegistry | None,
+    *,
+    missing_store: str | None = None,
+) -> FastAPI:
     @contextmanager
     def resources(config: Settings) -> Iterator[Resources]:
         with development_resources(config) as dev:
-            yield replace(dev, search_registry=registry, search_status=SearchStatus)
+            history = (
+                None
+                if missing_store == "history"
+                else create_autospec(SqlHistoryRepository, instance=True)
+            )
+            metrics = (
+                None
+                if missing_store == "metrics"
+                else create_autospec(SqlMetricsRepository, instance=True)
+            )
+            yield replace(
+                dev,
+                search_registry=registry,
+                search_status=SearchStatus,
+                history=history,
+                metrics=metrics,
+            )
 
     return create_app(settings, resources)
 
@@ -63,6 +87,12 @@ def authenticate(client: TestClient) -> dict[str, str]:
     token = client.post("/auth/token", data=credentials)
     assert token.status_code == 200
     return {"Authorization": f"Bearer {token.json()['access_token']}"}
+
+
+def assert_no_writes(client: TestClient) -> None:
+    resources = client.app.state.resources
+    resources.history.save.assert_not_called()
+    resources.metrics.save.assert_not_called()
 
 
 @pytest.fixture
@@ -169,9 +199,20 @@ def test_forward_selects_default_and_serializes_exact_results(
     bm25, bge = searchers
     assert bm25.calls == [(QUERY, "matplotlib", 5)]
     assert bge.calls == []
+    resources = search_client.app.state.resources
+    resources.history.save.assert_called_once()
+    history = resources.history.save.call_args.kwargs.copy()
+    assert history.pop("user_id") == resources.users.get_by_username("search-user").id
+    assert history == response.json()
 
 
-def test_forward_selects_explicit_hybrid(search_client, headers, searchers):
+def test_forward_selects_explicit_hybrid(
+    search_client, headers, searchers, monkeypatch
+):
+    clock = iter([1_000_000, 3_500_000])
+    monkeypatch.setattr(
+        "incident_copilot.application.search.monotonic_ns", clock.__next__
+    )
     response = search_client.post(
         "/forward",
         json={**BODY, "pipeline_id": " hybrid ", "top_k": 1},
@@ -184,6 +225,11 @@ def test_forward_selects_explicit_hybrid(search_client, headers, searchers):
     assert result["top_k"] == 1
     assert result["results"][0]["score"] == pytest.approx(2 / 61)
     assert all(searcher.calls == [(QUERY, "matplotlib", 50)] for searcher in searchers)
+    resources = search_client.app.state.resources
+    resources.history.save.assert_called_once()
+    resources.metrics.save.assert_called_once_with(
+        pipeline_id="hybrid", domain="matplotlib", duration_ms=2.5, status="success"
+    )
 
 
 @pytest.mark.parametrize(("query_length", "top_k"), [(1, 1), (2000, 20)])
@@ -208,6 +254,9 @@ def test_forward_empty_results_are_a_success(search_client, headers):
     assert response.status_code == 200
     assert response.json()["results"] == []
     assert response.json()["snapshot_id"] == SNAPSHOT
+    resources = search_client.app.state.resources
+    assert resources.history.save.call_args.kwargs["results"] == []
+    assert resources.metrics.save.call_args.kwargs["status"] == "success"
 
 
 @pytest.mark.parametrize("token", [None, "invalid"])
@@ -218,6 +267,7 @@ def test_forward_requires_valid_bearer_token(search_client, searchers, token):
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
     assert all(not searcher.calls for searcher in searchers)
+    assert_no_writes(search_client)
 
 
 @pytest.mark.parametrize(
@@ -246,6 +296,7 @@ def test_forward_rejects_malformed_requests(search_client, headers, searchers, p
     assert response.status_code == 422
     assert response.json() == {"detail": "invalid_request"}
     assert all(not searcher.calls for searcher in searchers)
+    assert_no_writes(search_client)
 
 
 @pytest.mark.parametrize(
@@ -261,13 +312,48 @@ def test_forward_rejects_unknown_selection_or_excessive_limit(
     assert response.status_code == 422
     assert response.json() == {"detail": "invalid_input"}
     assert all(not searcher.calls for searcher in searchers)
+    assert_no_writes(search_client)
 
 
-def test_forward_returns_503_with_configured_but_unavailable_pipeline(client):
+def test_forward_requires_storage_in_development(client):
     response = client.post("/forward", json=BODY, headers=authenticate(client))
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "search_unavailable"}
+    assert response.json() == {"detail": "storage_unavailable"}
+
+
+@pytest.mark.parametrize("missing_store", ["history", "metrics"])
+def test_forward_requires_both_stores_before_search(settings, searchers, missing_store):
+    bm25, _ = searchers
+    registry = SearchRegistry(
+        load_search_configuration(), {("bm25", "matplotlib"): bm25}
+    )
+    with TestClient(
+        app_with_registry(settings, registry, missing_store=missing_store)
+    ) as client:
+        headers = authenticate(client)
+        assert (
+            client.post(
+                "/forward", json={**BODY, "domain": "unknown"}, headers=headers
+            ).status_code
+            == 422
+        )
+        response = client.post("/forward", json=BODY, headers=headers)
+        assert response.status_code == 503
+        assert response.json() == {"detail": "storage_unavailable"}
+        assert bm25.calls == []
+
+
+def test_forward_records_unavailable_pipeline_as_a_search_error(settings):
+    registry = SearchRegistry(load_search_configuration())
+    with TestClient(app_with_registry(settings, registry)) as client:
+        response = client.post("/forward", json=BODY, headers=authenticate(client))
+        assert response.status_code == 503
+        assert response.json() == {"detail": "search_unavailable"}
+        resources = client.app.state.resources
+        resources.history.save.assert_not_called()
+        resources.metrics.save.assert_called_once()
+        assert resources.metrics.save.call_args.kwargs["status"] == "error"
 
 
 def test_forward_returns_503_with_empty_registry(settings):
@@ -337,9 +423,29 @@ def test_forward_hides_component_error_details(
     bm25.error = error
     with TestClient(search_app, raise_server_exceptions=False) as client:
         response = client.post("/forward", json=BODY, headers=authenticate(client))
+        resources = client.app.state.resources
+        resources.history.save.assert_not_called()
+        resources.metrics.save.assert_called_once()
+        assert resources.metrics.save.call_args.kwargs["status"] == "error"
 
     assert response.status_code == status
     assert response.text == body
+
+
+def test_failed_error_metric_preserves_original_search_error(
+    search_client, headers, searchers
+):
+    bm25, _ = searchers
+    bm25.error = SearchUnavailable("Index missing")
+    resources = search_client.app.state.resources
+    resources.metrics.save.side_effect = StorageUnavailable("Database unavailable")
+
+    response = search_client.post("/forward", json=BODY, headers=headers)
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "search_unavailable"}
+    resources.history.save.assert_not_called()
+    resources.metrics.save.assert_called_once()
 
 
 def test_search_routes_are_documented_with_the_correct_auth_requirements(client):
