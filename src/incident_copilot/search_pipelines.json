@@ -1,0 +1,29 @@
+{
+  "default_pipeline": "bm25",
+  "default_top_k": 5,
+  "max_top_k": 20,
+  "pipelines": [
+    {
+      "id": "bm25",
+      "version": "1",
+      "description": "Lexical search with BM25",
+      "domains": ["matplotlib", "blender", "qgis"],
+      "components": ["bm25"]
+    },
+    {
+      "id": "bge",
+      "version": "1",
+      "description": "Semantic search with BGE embeddings",
+      "domains": ["matplotlib", "blender", "qgis"],
+      "components": ["bge"]
+    },
+    {
+      "id": "hybrid",
+      "version": "1",
+      "description": "BM25 and BGE combined with reciprocal rank fusion",
+      "domains": ["matplotlib", "blender", "qgis"],
+      "components": ["bm25", "bge"],
+      "rrf": {"k_rrf": 60, "candidate_depth": 50}
+    }
+  ]
+}

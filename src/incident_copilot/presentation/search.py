@@ -1,0 +1,114 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.json_schema import SkipJsonSchema
+
+from incident_copilot.application.search import SearchService
+from incident_copilot.domain.exceptions import SearchUnavailable
+from incident_copilot.domain.search import SearchRequest, SearchResult
+from incident_copilot.domain.users import User
+from incident_copilot.presentation.dependencies import get_current_user, get_resources
+from incident_copilot.runtime import Resources
+
+router = APIRouter(tags=["Search"])
+
+
+class PipelineResponse(BaseModel):
+    id: str
+    version: str
+    description: str
+    domains: tuple[str, ...]
+    ready: bool = Field(
+        description="All required indexes are ready in every listed domain."
+    )
+
+
+class ModelsResponse(BaseModel):
+    default_pipeline: str | None
+    pipelines: tuple[PipelineResponse, ...]
+
+
+class ForwardRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+
+    query: str = Field(
+        min_length=1, max_length=2000, examples=["How to normalize a colormap?"]
+    )
+    domain: str = Field(min_length=1, examples=["matplotlib"])
+    pipeline_id: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Omit to use the default from GET /models.",
+    )
+    top_k: Annotated[int, Field(ge=1)] | SkipJsonSchema[None] = Field(
+        default_factory=lambda: None,
+        description="Result limit. The bundled configuration permits 1–20 and defaults to 5.",
+    )
+
+    @field_validator("top_k")
+    @classmethod
+    def reject_null_top_k(cls, value: int | None) -> int:
+        if value is None:
+            raise ValueError("top_k must be an integer when provided")
+        return value
+
+
+@router.get("/models", summary="List configured search pipelines and readiness")
+def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
+    registry = resources.search_registry
+    if registry is None:
+        return ModelsResponse(default_pipeline=None, pipelines=())
+    return ModelsResponse(
+        default_pipeline=registry.configuration.default_pipeline,
+        pipelines=tuple(
+            PipelineResponse(
+                id=pipeline.id,
+                version=pipeline.version,
+                description=pipeline.description,
+                domains=pipeline.domains,
+                ready=registry.is_pipeline_ready(pipeline),
+            )
+            for pipeline in registry.configuration.pipelines
+        ),
+    )
+
+
+@router.post(
+    "/forward",
+    summary="Search documentation and save the ranked pages to your history",
+    description=(
+        "Use a bearer token from POST /auth/token. Select a domain and optionally a pipeline "
+        "from GET /models. An empty result is a successful search. GET /history returns "
+        "the stored pages and DELETE /history removes the user's history."
+    ),
+    responses={
+        401: {"description": "Missing or invalid bearer token"},
+        422: {
+            "description": "Invalid request, unknown domain or pipeline, or excessive result limit"
+        },
+        503: {"description": "search_unavailable or storage_unavailable"},
+        500: {"description": "Unexpected search failure"},
+    },
+)
+def forward(
+    body: ForwardRequest,
+    user: Annotated[User, Depends(get_current_user)],
+    resources: Annotated[Resources, Depends(get_resources)],
+) -> SearchResult:
+    registry = resources.search_registry
+    if registry is None:
+        raise SearchUnavailable("No search pipelines are configured")
+    top_k = (
+        body.top_k if body.top_k is not None else registry.configuration.default_top_k
+    )
+    return SearchService(registry).forward(
+        SearchRequest(
+            query=body.query,
+            domain=body.domain,
+            top_k=top_k,
+            pipeline_id=body.pipeline_id,
+        ),
+        user.id,
+        resources.search_recorder(),
+    )
