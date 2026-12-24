@@ -1,0 +1,350 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import replace
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from incident_copilot.application.interfaces import SearchStatus
+from incident_copilot.application.search_registry import SearchRegistry
+from incident_copilot.config import Settings
+from incident_copilot.domain.exceptions import SearchUnavailable
+from incident_copilot.domain.search import IndexSearchResult, SearchPage
+from incident_copilot.infrastructure.search_configuration import (
+    load_search_configuration,
+)
+from incident_copilot.main import create_app
+from incident_copilot.runtime import Resources, development_resources
+
+DOMAINS = ("matplotlib", "blender", "qgis")
+QUERY = "How to normalize a colormap?"
+BODY = {"query": QUERY, "domain": "matplotlib"}
+SNAPSHOT = "cp3-fixture-corpus"
+
+
+class StubSearcher:
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str, int]] = []
+        self.error: Exception | None = None
+
+    def search(self, query: str, domain: str, top_k: int) -> IndexSearchResult:
+        self.calls.append((query, domain, top_k))
+        if self.error is not None:
+            raise self.error
+        if query == "No matches":
+            return IndexSearchResult(SNAPSHOT, ())
+        return IndexSearchResult(
+            SNAPSHOT,
+            (
+                SearchPage(
+                    page_id=f"{domain}:colormap-normalization",
+                    score=1.5,
+                    rank=1,
+                    title="Colormap normalization",
+                    url="https://docs.example.test/normalization",
+                ),
+            ),
+        )
+
+
+def app_with_registry(settings: Settings, registry: SearchRegistry | None) -> FastAPI:
+    @contextmanager
+    def resources(config: Settings) -> Iterator[Resources]:
+        with development_resources(config) as dev:
+            yield replace(dev, search_registry=registry, search_status=SearchStatus)
+
+    return create_app(settings, resources)
+
+
+def authenticate(client: TestClient) -> dict[str, str]:
+    credentials = {"username": "search-user", "password": "ExamplePassword123"}
+    assert client.post("/auth/register", json=credentials).status_code == 201
+    token = client.post("/auth/token", data=credentials)
+    assert token.status_code == 200
+    return {"Authorization": f"Bearer {token.json()['access_token']}"}
+
+
+@pytest.fixture
+def searchers() -> tuple[StubSearcher, StubSearcher]:
+    return StubSearcher(), StubSearcher()
+
+
+@pytest.fixture
+def search_app(settings, searchers):
+    bm25, bge = searchers
+    registry = SearchRegistry(
+        load_search_configuration(),
+        {("bm25", domain): bm25 for domain in DOMAINS}
+        | {("bge", domain): bge for domain in DOMAINS},
+    )
+    return app_with_registry(settings, registry)
+
+
+@pytest.fixture
+def search_client(search_app):
+    with TestClient(search_app) as client:
+        yield client
+
+
+@pytest.fixture
+def headers(search_client):
+    return authenticate(search_client)
+
+
+def test_configured_pipelines_are_visible_without_ready_indexes(client):
+    response = client.get("/models")
+
+    assert response.status_code == 200
+    catalogue = response.json()
+    assert (
+        catalogue["default_pipeline"]
+        == client.get("/info").json()["default_pipeline"]
+        == "bm25"
+    )
+    assert [entry["id"] for entry in catalogue["pipelines"]] == [
+        "bm25",
+        "bge",
+        "hybrid",
+    ]
+    for entry in catalogue["pipelines"]:
+        assert set(entry) == {"id", "version", "description", "domains", "ready"}
+        assert entry["version"] == "1"
+        assert entry["description"]
+        assert entry["domains"] == list(DOMAINS)
+        assert entry["ready"] is False
+    assert client.get("/info").json()["domains"] == list(DOMAINS)
+
+    health = client.get("/health")
+    assert health.status_code == 503
+    assert health.json()["checks"] == {
+        "database": True,
+        "default_pipeline": False,
+        "indexes": False,
+    }
+    assert client.get("/live").status_code == 200
+
+
+def test_models_and_health_report_ready_search(search_client, searchers):
+    assert all(
+        entry["ready"] for entry in search_client.get("/models").json()["pipelines"]
+    )
+
+    response = search_client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "checks": {"database": True, "default_pipeline": True, "indexes": True},
+    }
+    assert all(not searcher.calls for searcher in searchers)
+
+
+def test_forward_selects_default_and_serializes_exact_results(
+    search_client, headers, searchers
+):
+    response = search_client.post(
+        "/forward",
+        json={"query": f"  {QUERY}\n", "domain": " matplotlib "},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        **BODY,
+        "top_k": 5,
+        "pipeline_id": "bm25",
+        "pipeline_version": "1",
+        "snapshot_id": SNAPSHOT,
+        "results": [
+            {
+                "page_id": "matplotlib:colormap-normalization",
+                "title": "Colormap normalization",
+                "url": "https://docs.example.test/normalization",
+                "snippet": None,
+                "score": 1.5,
+                "rank": 1,
+            }
+        ],
+    }
+    bm25, bge = searchers
+    assert bm25.calls == [(QUERY, "matplotlib", 5)]
+    assert bge.calls == []
+
+
+def test_forward_selects_explicit_hybrid(search_client, headers, searchers):
+    response = search_client.post(
+        "/forward",
+        json={**BODY, "pipeline_id": " hybrid ", "top_k": 1},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["pipeline_id"] == "hybrid"
+    assert result["top_k"] == 1
+    assert result["results"][0]["score"] == pytest.approx(2 / 61)
+    assert all(searcher.calls == [(QUERY, "matplotlib", 50)] for searcher in searchers)
+
+
+@pytest.mark.parametrize(("query_length", "top_k"), [(1, 1), (2000, 20)])
+def test_forward_accepts_inclusive_limits(search_client, headers, query_length, top_k):
+    query = "x" * query_length
+    response = search_client.post(
+        "/forward",
+        json={**BODY, "query": f" {query} ", "top_k": top_k},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["query"] == query
+    assert response.json()["top_k"] == top_k
+
+
+def test_forward_empty_results_are_a_success(search_client, headers):
+    response = search_client.post(
+        "/forward", json={**BODY, "query": "No matches"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["results"] == []
+    assert response.json()["snapshot_id"] == SNAPSHOT
+
+
+@pytest.mark.parametrize("token", [None, "invalid"])
+def test_forward_requires_valid_bearer_token(search_client, searchers, token):
+    headers = {} if token is None else {"Authorization": f"Bearer {token}"}
+    response = search_client.post("/forward", json=BODY, headers=headers)
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+    assert all(not searcher.calls for searcher in searchers)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"query": QUERY},
+        {"domain": "matplotlib"},
+        {**BODY, "query": " \t "},
+        {**BODY, "query": "x" * 2001},
+        {**BODY, "query": 123},
+        {**BODY, "domain": 123},
+        {**BODY, "domain": " "},
+        {**BODY, "pipeline_id": 123},
+        {**BODY, "pipeline_id": " "},
+        {**BODY, "top_k": 0},
+        {**BODY, "top_k": "5"},
+        {**BODY, "top_k": 5.0},
+        {**BODY, "top_k": True},
+        {**BODY, "top_k": None},
+        {**BODY, "user_id": "another-user"},
+    ],
+)
+def test_forward_rejects_malformed_requests(search_client, headers, searchers, payload):
+    response = search_client.post("/forward", json=payload, headers=headers)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "invalid_request"}
+    assert all(not searcher.calls for searcher in searchers)
+
+
+@pytest.mark.parametrize(
+    "overrides", [{"domain": "unknown"}, {"pipeline_id": "unknown"}, {"top_k": 21}]
+)
+def test_forward_rejects_unknown_selection_or_excessive_limit(
+    search_client, headers, searchers, overrides
+):
+    response = search_client.post(
+        "/forward", json={**BODY, **overrides}, headers=headers
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "invalid_input"}
+    assert all(not searcher.calls for searcher in searchers)
+
+
+def test_forward_returns_503_with_configured_but_unavailable_pipeline(client):
+    response = client.post("/forward", json=BODY, headers=authenticate(client))
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "search_unavailable"}
+
+
+def test_forward_returns_503_with_empty_registry(settings):
+    with TestClient(app_with_registry(settings, None)) as client:
+        response = client.post("/forward", json=BODY, headers=authenticate(client))
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "search_unavailable"}
+
+
+def test_partially_available_pipeline_can_search_a_loaded_domain(settings, searchers):
+    bm25, bge = searchers
+    registry = SearchRegistry(
+        load_search_configuration(),
+        {("bm25", domain): bm25 for domain in DOMAINS} | {("bge", "matplotlib"): bge},
+    )
+    with TestClient(app_with_registry(settings, registry)) as client:
+        catalogue = {
+            entry["id"]: entry["ready"]
+            for entry in client.get("/models").json()["pipelines"]
+        }
+        assert catalogue == {"bm25": True, "bge": False, "hybrid": False}
+        assert client.get("/health").status_code == 200
+        headers = authenticate(client)
+        for domain, status in [("qgis", 503), ("matplotlib", 200)]:
+            response = client.post(
+                "/forward",
+                json={**BODY, "pipeline_id": "bge", "domain": domain},
+                headers=headers,
+            )
+            assert response.status_code == status
+
+    assert bm25.calls == []
+    assert bge.calls == [(QUERY, "matplotlib", 5)]
+
+
+def test_forward_uses_search_limits_from_the_injected_registry(settings, searchers):
+    bm25, _ = searchers
+    config = load_search_configuration().model_copy(
+        update={"default_top_k": 2, "max_top_k": 3}
+    )
+    registry = SearchRegistry(config, {("bm25", "matplotlib"): bm25})
+    with TestClient(app_with_registry(settings, registry)) as client:
+        headers = authenticate(client)
+        response = client.post("/forward", json=BODY, headers=headers)
+        assert response.status_code == 200
+        assert response.json()["top_k"] == 2
+        assert (
+            client.post(
+                "/forward", json={**BODY, "top_k": 4}, headers=headers
+            ).status_code
+            == 422
+        )
+
+
+@pytest.mark.parametrize(
+    ("error", "status", "body"),
+    [
+        (SearchUnavailable("Private path"), 503, '{"detail":"search_unavailable"}'),
+        (RuntimeError("Private path"), 500, "Internal Server Error"),
+    ],
+)
+def test_forward_hides_component_error_details(
+    search_app, searchers, error, status, body
+):
+    bm25, _ = searchers
+    bm25.error = error
+    with TestClient(search_app, raise_server_exceptions=False) as client:
+        response = client.post("/forward", json=BODY, headers=authenticate(client))
+
+    assert response.status_code == status
+    assert response.text == body
+
+
+def test_search_routes_are_documented_with_the_correct_auth_requirements(client):
+    schema = client.get("/openapi.json").json()
+    assert "security" not in schema["paths"]["/models"]["get"]
+    assert schema["paths"]["/forward"]["post"]["security"] == [
+        {"OAuth2PasswordBearer": []}
+    ]

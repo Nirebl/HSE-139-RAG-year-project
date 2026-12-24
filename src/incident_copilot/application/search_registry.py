@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 
-from incident_copilot.application.interfaces import PageSearcher
+from incident_copilot.application.interfaces import PageSearcher, SearchStatus
 from incident_copilot.application.search_configuration import (
     ComponentId,
     PipelineConfig,
@@ -21,6 +21,29 @@ class SearchRegistry:
             pipeline.id: pipeline for pipeline in configuration.pipelines
         }
         self._searchers = dict(searchers) if searchers is not None else {}
+
+    def is_pipeline_ready(self, pipeline: PipelineConfig) -> bool:
+        """Report readiness for all domains advertised by the pipeline."""
+        return all(
+            (component, domain) in self._searchers
+            for domain in pipeline.domains
+            for component in pipeline.components
+        )
+
+    def status(self) -> SearchStatus:
+        default = self.configuration.default_pipeline
+        ready = self.is_pipeline_ready(self._pipelines[default])
+        domains = dict.fromkeys(
+            domain
+            for pipeline in self.configuration.pipelines
+            for domain in pipeline.domains
+        )
+        return SearchStatus(
+            domains=tuple(domains),
+            default_pipeline=default,
+            pipeline_ready=ready,
+            indexes_ready=ready,
+        )
 
     def resolve(self, request: SearchRequest) -> PipelineConfig:
         pipeline_id = request.pipeline_id
