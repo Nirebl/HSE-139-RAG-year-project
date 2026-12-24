@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import func, select
 
-from incident_copilot.infrastructure.database.base import SqlRepository
+from incident_copilot.infrastructure.database.base import SqlRepository, transaction
 from incident_copilot.infrastructure.database.models import SearchMetric
 
 
@@ -21,16 +21,20 @@ class SqlMetricsRepository(SqlRepository):
     def save(
         self, pipeline_id: str, domain: str, duration_ms: float, status: str
     ) -> None:
-        with self._session() as session:
-            session.add(
-                SearchMetric(
-                    pipeline_id=pipeline_id,
-                    domain=domain,
-                    duration_ms=duration_ms,
-                    status=status,
-                )
+        with transaction(self.session):
+            self.add(pipeline_id, domain, duration_ms, status)
+
+    def add(
+        self, pipeline_id: str, domain: str, duration_ms: float, status: str
+    ) -> None:
+        self.session.add(
+            SearchMetric(
+                pipeline_id=pipeline_id,
+                domain=domain,
+                duration_ms=duration_ms,
+                status=status,
             )
-            session.commit()
+        )
 
     def get_stats(self) -> SearchStats:
         duration = SearchMetric.duration_ms

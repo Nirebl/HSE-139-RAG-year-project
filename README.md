@@ -736,30 +736,13 @@ curl http://localhost:8000/stats
 `success`. При ошибке поиска сохраняется только метрика `error`.
 Если её запись тоже завершится ошибкой, клиент получит исходную ошибку поиска.
 
-Адаптер сначала записывает историю, затем метрику. Репозитории выполняют
-два отдельных коммита. Если второй завершится ошибкой, клиент получит
-HTTP 503, а запись в истории уже будет доступна. Автоматического повтора
-записи нет.
+При успешном поиске `SearchRecords.save_success` записывает историю и
+метрику в одной транзакции. Сервис подтверждает транзакцию до ответа
+HTTP 200. При ошибке любой вставки PostgreSQL откатывает обе записи,
+а клиент получает HTTP 503 с кодом `storage_unavailable`.
 
-```python
-search_id = resources.history.save(
-    user_id=user.id,
-    query=query,
-    domain=domain,
-    top_k=top_k,
-    pipeline_id=pipeline_id,
-    pipeline_version=pipeline_version,
-    snapshot_id=snapshot_id,
-    results=results,
-)
-
-resources.metrics.save(
-    pipeline_id=pipeline_id,
-    domain=domain,
-    duration_ms=duration_ms,
-    status="success",
-)
-```
+Если связь с БД прерывается во время подтверждения транзакции, результат
+записи может остаться неизвестным. Сервис не повторяет запись автоматически.
 
 ### Изменение таблиц
 

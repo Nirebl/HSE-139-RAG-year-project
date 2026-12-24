@@ -7,6 +7,15 @@ from sqlalchemy.orm import Session
 from incident_copilot.domain.exceptions import StorageUnavailable
 
 
+@contextmanager
+def transaction(session: Session) -> Iterator[None]:
+    try:
+        with session.begin():
+            yield
+    except SQLAlchemyError as exc:
+        raise StorageUnavailable("Database unavailable") from exc
+
+
 class SqlRepository:
     def __init__(self, session: Session) -> None:
         self.session = session

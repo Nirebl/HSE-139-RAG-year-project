@@ -10,12 +10,12 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import create_engine, delete, event, make_url, text
+from sqlalchemy import create_engine, delete, event, func, make_url, select, text
 from sqlalchemy.orm import Session
 
 from incident_copilot.application.search_registry import SearchRegistry
 from incident_copilot.config import Settings
-from incident_copilot.domain.exceptions import SearchUnavailable
+from incident_copilot.domain.exceptions import SearchUnavailable, StorageUnavailable
 from incident_copilot.domain.search import IndexSearchResult, SearchPage
 from incident_copilot.infrastructure.database.history import SqlHistoryRepository
 from incident_copilot.infrastructure.database.metrics import SqlMetricsRepository
@@ -28,6 +28,7 @@ from incident_copilot.infrastructure.database.models import (
 from incident_copilot.infrastructure.search_configuration import (
     load_search_configuration,
 )
+from incident_copilot.infrastructure.search_records import SearchRecords
 from incident_copilot.main import create_app
 from incident_copilot.presentation.dependencies import get_db_session
 from incident_copilot.runtime import database_resources
@@ -303,27 +304,73 @@ def test_forward_saves_exact_history_and_counts_each_search_once(forward_client)
     assert client.get("/stats").json() == after
 
 
-@pytest.mark.parametrize(
-    ("table", "saved_rows"), [("search_history", 0), ("search_metrics", 1)]
-)
-def test_forward_handles_independent_storage_failures(
-    forward_client, table, saved_rows
+@pytest.mark.parametrize("table", ["search_history", "search_metrics"])
+def test_forward_rolls_back_both_inserts_and_accepts_next_request(
+    forward_client, table
 ):
     client = forward_client
     _, headers = sign_up(client, "search-user")
-    with client.app.state.resources.session_factory.begin() as session:
+    sessions = client.app.state.resources.session_factory
+    with sessions.begin() as session:
         session.execute(
             text(f"ALTER TABLE {table} ADD CONSTRAINT reject_inserts CHECK (false)")
         )
 
-    response = client.post(
-        "/forward", json={"query": "Normalize", "domain": "matplotlib"}, headers=headers
-    )
+    flushed = []
+
+    def track_flush(session, flush_context):
+        flushed.extend(type(row) for row in session.new)
+
+    def override() -> Iterator[Session]:
+        with sessions() as session:
+            event.listen(session, "after_flush", track_flush)
+            yield session
+
+    client.app.dependency_overrides[get_db_session] = override
+    body = {"query": "Normalize", "domain": "matplotlib"}
+    response = client.post("/forward", json=body, headers=headers)
 
     assert response.status_code == 503
     assert response.json() == {"detail": "storage_unavailable"}
-    assert len(client.get("/history", headers=headers).json()) == saved_rows
+    assert flushed == ([SearchHistory] if table == "search_metrics" else [])
+    with sessions.begin() as session:
+        assert session.scalar(select(func.count()).select_from(SearchHistory)) == 0
+        assert session.scalar(select(func.count()).select_from(SearchMetric)) == 0
+        session.execute(text(f"ALTER TABLE {table} DROP CONSTRAINT reject_inserts"))
+
+    assert client.post("/forward", json=body, headers=headers).status_code == 200
+    assert len(client.get("/history", headers=headers).json()) == 1
+    stats = client.get("/stats").json()
+    assert (stats["total"], stats["success"], stats["errors"]) == (1, 1, 0)
+    assert client.delete("/history", headers=headers).json() == {"deleted": 1}
+    assert client.get("/stats").json() == stats
+
+
+def test_rejected_error_metric_preserves_search_failure(forward_client):
+    client = forward_client
+    _, headers = sign_up(client, "search-user")
+    with client.app.state.resources.session_factory.begin() as session:
+        session.execute(
+            text(
+                "ALTER TABLE search_metrics ADD CONSTRAINT reject_errors CHECK (status != 'error')"
+            )
+        )
+
+    response = client.post(
+        "/forward",
+        json={"query": "Unavailable", "domain": "matplotlib"},
+        headers=headers,
+    )
+    assert response.status_code == 503
+    assert response.json() == {"detail": "search_unavailable"}
+    assert client.get("/history", headers=headers).json() == []
     assert client.get("/stats").json()["total"] == 0
+
+
+def test_recorder_requires_shared_session():
+    with Session() as first, Session() as second:
+        with pytest.raises(StorageUnavailable):
+            SearchRecords(SqlHistoryRepository(first), SqlMetricsRepository(second))
 
 
 def test_forward_reuses_session_and_releases_read_transaction(
