@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from incident_copilot.domain.search import IndexSearchResult
 from incident_copilot.domain.users import User
 
 
@@ -19,6 +20,12 @@ class PasswordHasher(Protocol):
 class TokenService(Protocol):
     def create_access_token(self, user_id: UUID) -> str: ...
     def decode_access_token(self, token: str) -> UUID: ...
+
+
+class PageSearcher(Protocol):
+    def search(self, query: str, domain: str, top_k: int) -> IndexSearchResult:
+        """Return up to top_k ranked pages and the snapshot of the index used."""
+        ...
 
 
 @dataclass(frozen=True, slots=True)
