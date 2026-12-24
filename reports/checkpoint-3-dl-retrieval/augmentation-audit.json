@@ -1,0 +1,2461 @@
+{
+  "split_sha256": "229c9204750ffd077141ff9cd20a8a2ce792cf98f82dc48e6bef57b59876590b",
+  "data": {
+    "revision": "565cb6c0c34686bbfea7d017ccd8a0863c695a53",
+    "sha256": {
+      "multimodal-documentation-qa/data/blender-corpus.json.gz": "96a84725abbc9a393abeb6884f95352ed17a2b5f408530ac7fcc5944783f982e",
+      "multimodal-documentation-qa/data/matplotlib-corpus.json.gz": "1a6a9cb060eb7135b27f133d1f3270f1fecaff482ffff5c9e554bcb313e16bea",
+      "multimodal-documentation-qa/data/qgis-corpus.json.gz": "782e2ed8b9c2c39d5465c7edc6738b0ec82832c0340216e5ab8b0c04ae75f996",
+      "multimodal-documentation-qa/data/questions.jsonl": "0dea68fff10e75a80ee7f01a1032cfc9c5daf3c7fcafa0aff4403741f8569b84"
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "variants": [
+      "paraphrase",
+      "typo",
+      "combined"
+    ],
+    "reference_run": "bge-full-seed42-v1"
+  },
+  "source_split": "train",
+  "question_count": 246,
+  "coverage": {
+    "paraphrase": {
+      "changed_questions": 92,
+      "fallback_questions": 154,
+      "changed_fraction": 0.37398373983739835
+    },
+    "typo": {
+      "changed_questions": 163,
+      "fallback_questions": 83,
+      "changed_fraction": 0.6626016260162602
+    },
+    "combined": {
+      "changed_questions": 189,
+      "fallback_questions": 57,
+      "changed_fraction": 0.7682926829268293
+    }
+  },
+  "both_edits_questions": 66,
+  "edits": {
+    "blender:227681": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 206,
+        "end": 211,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:227702": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 309,
+        "end": 315,
+        "before": "should",
+        "after": "sohuld"
+      }
+    ],
+    "blender:245691": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 261,
+        "end": 276,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 136,
+        "end": 143,
+        "before": "perhaps",
+        "after": "perhpas"
+      }
+    ],
+    "blender:245748": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 183,
+        "end": 188,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:247362": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 495,
+        "end": 501,
+        "before": "should",
+        "after": "sohuld"
+      }
+    ],
+    "blender:250443": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 72,
+        "end": 77,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "blender:250576": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 733,
+        "end": 738,
+        "before": "could",
+        "after": "colud"
+      }
+    ],
+    "blender:251531": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 16,
+        "end": 24,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 204,
+        "end": 211,
+        "before": "instead",
+        "after": "instaed"
+      }
+    ],
+    "blender:255557": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 8,
+        "before": "How do I",
+        "after": "How can I"
+      }
+    ],
+    "blender:255699": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 346,
+        "end": 361,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 519,
+        "end": 524,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:255834": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 207,
+        "end": 215,
+        "before": "actually",
+        "after": "actaully"
+      }
+    ],
+    "blender:259752": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 2,
+        "end": 7,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:262404": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 79,
+        "end": 84,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:266539": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 719,
+        "end": 724,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:267496": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 176,
+        "end": 181,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "blender:267502": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 70,
+        "end": 75,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "blender:267629": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 564,
+        "end": 573,
+        "before": "something",
+        "after": "soemthing"
+      }
+    ],
+    "blender:272570": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 247,
+        "end": 253,
+        "before": "please",
+        "after": "plaese"
+      }
+    ],
+    "blender:273541": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 488,
+        "end": 493,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "blender:274557": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 34,
+        "end": 41,
+        "before": "another",
+        "after": "antoher"
+      }
+    ],
+    "blender:279255": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 184,
+        "end": 189,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:281582": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "blender:284236": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 719,
+        "end": 725,
+        "before": "though",
+        "after": "thuogh"
+      }
+    ],
+    "blender:287882": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 15,
+        "before": "I would like to",
+        "after": "I want to"
+      }
+    ],
+    "blender:288727": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 326,
+        "end": 331,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:289036": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 351,
+        "end": 357,
+        "before": "before",
+        "after": "beofre"
+      }
+    ],
+    "blender:289347": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 123,
+        "end": 130,
+        "before": "another",
+        "after": "antoher"
+      }
+    ],
+    "blender:297885": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 33,
+        "end": 38,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:297988": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 264,
+        "end": 269,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "blender:303871": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 11,
+        "end": 24,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 804,
+        "end": 809,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:304819": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 558,
+        "end": 565,
+        "before": "whether",
+        "after": "whteher"
+      }
+    ],
+    "blender:304841": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 92,
+        "end": 100,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 192,
+        "end": 197,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "blender:305193": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 335,
+        "end": 344,
+        "before": "something",
+        "after": "smoething"
+      }
+    ],
+    "blender:306648": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 584,
+        "end": 601,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 306,
+        "end": 311,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:310727": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 144,
+        "end": 149,
+        "before": "still",
+        "after": "stlil"
+      }
+    ],
+    "blender:311676": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 410,
+        "end": 417,
+        "before": "another",
+        "after": "anotehr"
+      }
+    ],
+    "blender:312083": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 254,
+        "end": 259,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "blender:312136": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 98,
+        "end": 103,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:313689": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 408,
+        "end": 414,
+        "before": "should",
+        "after": "shuold"
+      }
+    ],
+    "blender:314539": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 48,
+        "end": 53,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "blender:315616": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 478,
+        "end": 485,
+        "before": "instead",
+        "after": "isntead"
+      }
+    ],
+    "blender:315805": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 933,
+        "end": 938,
+        "before": "could",
+        "after": "colud"
+      }
+    ],
+    "blender:321096": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 83,
+        "end": 96,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 595,
+        "end": 601,
+        "before": "really",
+        "after": "relaly"
+      }
+    ],
+    "blender:323642": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 44,
+        "end": 49,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "blender:323885": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 758,
+        "end": 763,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "blender:324042": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 821,
+        "end": 827,
+        "before": "please",
+        "after": "plaese"
+      }
+    ],
+    "blender:324189": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 267,
+        "end": 272,
+        "before": "while",
+        "after": "whlie"
+      }
+    ],
+    "blender:324968": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 192,
+        "end": 197,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "blender:328237": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 989,
+        "end": 997,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 730,
+        "end": 739,
+        "before": "something",
+        "after": "smoething"
+      }
+    ],
+    "blender:328546": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 651,
+        "end": 658,
+        "before": "another",
+        "after": "antoher"
+      }
+    ],
+    "blender:329096": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 5,
+        "end": 18,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "blender:332155": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 161,
+        "end": 167,
+        "before": "should",
+        "after": "shuold"
+      }
+    ],
+    "blender:332254": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 319,
+        "end": 324,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "blender:333973": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 223,
+        "end": 228,
+        "before": "while",
+        "after": "whlie"
+      }
+    ],
+    "blender:336025": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 557,
+        "end": 563,
+        "before": "should",
+        "after": "shuold"
+      }
+    ],
+    "gis:384483": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "gis:395537": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 442,
+        "end": 447,
+        "before": "while",
+        "after": "whlie"
+      }
+    ],
+    "gis:400820": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 113,
+        "end": 118,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "gis:416211": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 154,
+        "end": 159,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "gis:421699": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 198,
+        "end": 203,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "gis:424035": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 673,
+        "end": 679,
+        "before": "should",
+        "after": "sholud"
+      }
+    ],
+    "gis:429547": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 176,
+        "end": 190,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 757,
+        "end": 764,
+        "before": "because",
+        "after": "bceause"
+      }
+    ],
+    "gis:435484": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 656,
+        "end": 661,
+        "before": "could",
+        "after": "colud"
+      }
+    ],
+    "gis:445834": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 15,
+        "before": "I would like to",
+        "after": "I want to"
+      }
+    ],
+    "gis:446335": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 224,
+        "end": 229,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "gis:450561": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 315,
+        "end": 320,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "gis:450760": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 570,
+        "end": 576,
+        "before": "little",
+        "after": "ltitle"
+      }
+    ],
+    "gis:455614": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 69,
+        "end": 84,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 285,
+        "end": 291,
+        "before": "should",
+        "after": "shuold"
+      }
+    ],
+    "gis:456122": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 119,
+        "end": 133,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 465,
+        "end": 470,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "gis:459760": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 43,
+        "end": 48,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "gis:460064": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 156,
+        "end": 161,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "gis:460645": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 128,
+        "end": 136,
+        "before": "How do I",
+        "after": "How can I"
+      }
+    ],
+    "gis:462691": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 460,
+        "end": 465,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "gis:468415": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 156,
+        "end": 162,
+        "before": "though",
+        "after": "tohugh"
+      }
+    ],
+    "gis:471065": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 589,
+        "end": 606,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      }
+    ],
+    "gis:474327": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 475,
+        "end": 482,
+        "before": "because",
+        "after": "bceause"
+      }
+    ],
+    "gis:481838": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 545,
+        "end": 550,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "gis:482758": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 209,
+        "end": 226,
+        "before": "is there a way to",
+        "after": "is it possible to"
+      }
+    ],
+    "stackoverflow:65648502": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 83,
+        "end": 88,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:65671392": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 138,
+        "end": 145,
+        "before": "because",
+        "after": "bceause"
+      }
+    ],
+    "stackoverflow:65728037": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 159,
+        "end": 164,
+        "before": "still",
+        "after": "stlil"
+      }
+    ],
+    "stackoverflow:66016045": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 111,
+        "end": 124,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 390,
+        "end": 396,
+        "before": "really",
+        "after": "raelly"
+      }
+    ],
+    "stackoverflow:66086191": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 53,
+        "end": 72,
+        "before": "Is there any way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 129,
+        "end": 134,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "stackoverflow:66137370": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 187,
+        "end": 193,
+        "before": "should",
+        "after": "shuold"
+      }
+    ],
+    "stackoverflow:66154591": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 500,
+        "end": 505,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:66191268": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 558,
+        "end": 565,
+        "before": "instead",
+        "after": "instaed"
+      }
+    ],
+    "stackoverflow:66446687": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 8,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 71,
+        "end": 76,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:66483409": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 114,
+        "end": 119,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:66577395": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 526,
+        "end": 533,
+        "before": "already",
+        "after": "alreday"
+      }
+    ],
+    "stackoverflow:66738036": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 357,
+        "end": 362,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "stackoverflow:66807585": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 800,
+        "end": 815,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 529,
+        "end": 535,
+        "before": "little",
+        "after": "ltitle"
+      }
+    ],
+    "stackoverflow:66943917": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 17,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 343,
+        "end": 348,
+        "before": "while",
+        "after": "wihle"
+      }
+    ],
+    "stackoverflow:67092558": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 354,
+        "end": 362,
+        "before": "how do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 199,
+        "end": 204,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:67103212": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 170,
+        "end": 178,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 150,
+        "end": 159,
+        "before": "something",
+        "after": "smoething"
+      }
+    ],
+    "stackoverflow:67279657": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 304,
+        "end": 321,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      }
+    ],
+    "stackoverflow:67306147": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 104,
+        "end": 119,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 981,
+        "end": 986,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:67350097": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 715,
+        "end": 728,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 199,
+        "end": 204,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:67420234": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 15,
+        "before": "I would like to",
+        "after": "I want to"
+      }
+    ],
+    "stackoverflow:67423685": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 1007,
+        "end": 1024,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 1515,
+        "end": 1522,
+        "before": "already",
+        "after": "arleady"
+      }
+    ],
+    "stackoverflow:67481900": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 283,
+        "end": 290,
+        "before": "instead",
+        "after": "intsead"
+      }
+    ],
+    "stackoverflow:67512126": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 17,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 225,
+        "end": 232,
+        "before": "instead",
+        "after": "instaed"
+      }
+    ],
+    "stackoverflow:67576146": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 17,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      }
+    ],
+    "stackoverflow:67576469": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 47,
+        "end": 53,
+        "before": "really",
+        "after": "relaly"
+      }
+    ],
+    "stackoverflow:67605719": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 38,
+        "end": 53,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 143,
+        "end": 149,
+        "before": "should",
+        "after": "sohuld"
+      }
+    ],
+    "stackoverflow:67637829": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 763,
+        "end": 770,
+        "before": "instead",
+        "after": "intsead"
+      }
+    ],
+    "stackoverflow:67671961": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 234,
+        "end": 239,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "stackoverflow:68078180": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 114,
+        "end": 128,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 59,
+        "end": 64,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "stackoverflow:68202599": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 703,
+        "end": 708,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "stackoverflow:68373591": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 375,
+        "end": 383,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 199,
+        "end": 204,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "stackoverflow:68447458": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 129,
+        "end": 137,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 410,
+        "end": 416,
+        "before": "should",
+        "after": "shuold"
+      }
+    ],
+    "stackoverflow:68698587": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 712,
+        "end": 718,
+        "before": "please",
+        "after": "pelase"
+      }
+    ],
+    "stackoverflow:68715304": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 144,
+        "end": 149,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:68738800": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 128,
+        "end": 141,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 402,
+        "end": 408,
+        "before": "though",
+        "after": "tohugh"
+      }
+    ],
+    "stackoverflow:68769075": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:68849739": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 15,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 368,
+        "end": 374,
+        "before": "please",
+        "after": "plaese"
+      }
+    ],
+    "stackoverflow:68895960": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 8,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 58,
+        "end": 63,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:68942701": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:68990830": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 311,
+        "end": 317,
+        "before": "before",
+        "after": "bfeore"
+      }
+    ],
+    "stackoverflow:69045499": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 4,
+        "end": 9,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "stackoverflow:69065509": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 269,
+        "end": 275,
+        "before": "please",
+        "after": "plesae"
+      }
+    ],
+    "stackoverflow:69140016": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 187,
+        "end": 195,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 69,
+        "end": 74,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:69153035": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 80,
+        "end": 87,
+        "before": "whether",
+        "after": "whteher"
+      }
+    ],
+    "stackoverflow:69278742": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 1559,
+        "end": 1574,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 1933,
+        "end": 1940,
+        "before": "already",
+        "after": "alreday"
+      }
+    ],
+    "stackoverflow:69406659": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 219,
+        "end": 225,
+        "before": "should",
+        "after": "sohuld"
+      }
+    ],
+    "stackoverflow:69568214": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 158,
+        "end": 166,
+        "before": "how do I",
+        "after": "How can I"
+      }
+    ],
+    "stackoverflow:69657280": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 513,
+        "end": 518,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "stackoverflow:69715554": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 902,
+        "end": 907,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:69745083": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 82,
+        "end": 87,
+        "before": "still",
+        "after": "stlil"
+      }
+    ],
+    "stackoverflow:69893252": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 15,
+        "before": "I would like to",
+        "after": "I want to"
+      }
+    ],
+    "stackoverflow:69897460": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 79,
+        "end": 85,
+        "before": "should",
+        "after": "sholud"
+      }
+    ],
+    "stackoverflow:69904252": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 47,
+        "end": 52,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:69982275": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 34,
+        "end": 49,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 309,
+        "end": 314,
+        "before": "could",
+        "after": "colud"
+      }
+    ],
+    "stackoverflow:70063350": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 348,
+        "end": 356,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 257,
+        "end": 262,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:70088437": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 156,
+        "end": 161,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "stackoverflow:70121429": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 425,
+        "end": 430,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "stackoverflow:70398579": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 55,
+        "end": 68,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 206,
+        "end": 213,
+        "before": "instead",
+        "after": "isntead"
+      }
+    ],
+    "stackoverflow:70826659": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 226,
+        "end": 231,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:70835120": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 61,
+        "end": 66,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "stackoverflow:70948998": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 108,
+        "end": 113,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "stackoverflow:71082435": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:71272988": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 49,
+        "end": 68,
+        "before": "I don't know how to",
+        "after": "I am not sure how to"
+      }
+    ],
+    "stackoverflow:71653179": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 338,
+        "end": 343,
+        "before": "still",
+        "after": "sitll"
+      }
+    ],
+    "stackoverflow:71798863": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 715,
+        "end": 722,
+        "before": "instead",
+        "after": "instaed"
+      }
+    ],
+    "stackoverflow:71940866": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 287,
+        "end": 293,
+        "before": "should",
+        "after": "sholud"
+      }
+    ],
+    "stackoverflow:72280858": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 500,
+        "end": 505,
+        "before": "would",
+        "after": "wuold"
+      }
+    ],
+    "stackoverflow:72423510": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 251,
+        "end": 256,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:72493525": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 32,
+        "end": 37,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:72521182": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 15,
+        "before": "I would like to",
+        "after": "I want to"
+      }
+    ],
+    "stackoverflow:72620119": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 103,
+        "end": 117,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:72648532": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 295,
+        "end": 300,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:72684944": [
+      {
+        "kind": "paraphrase",
+        "field": "title",
+        "start": 0,
+        "end": 8,
+        "before": "How do I",
+        "after": "How can I"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 44,
+        "end": 49,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:72710857": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 78,
+        "end": 92,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:72714526": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 286,
+        "end": 292,
+        "before": "before",
+        "after": "befroe"
+      }
+    ],
+    "stackoverflow:72769959": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 246,
+        "end": 265,
+        "before": "I don't know how to",
+        "after": "I am not sure how to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 154,
+        "end": 160,
+        "before": "should",
+        "after": "sholud"
+      }
+    ],
+    "stackoverflow:72947809": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 95,
+        "end": 110,
+        "before": "i would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 33,
+        "end": 38,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:72957495": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 154,
+        "end": 169,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 270,
+        "end": 277,
+        "before": "instead",
+        "after": "instaed"
+      }
+    ],
+    "stackoverflow:72995215": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 781,
+        "end": 796,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 546,
+        "end": 554,
+        "before": "actually",
+        "after": "acutally"
+      }
+    ],
+    "stackoverflow:73227632": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 77,
+        "end": 82,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "stackoverflow:73304778": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 355,
+        "end": 360,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:73485081": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 56,
+        "end": 69,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 760,
+        "end": 765,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:73602157": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 167,
+        "end": 172,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:73635643": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 214,
+        "end": 223,
+        "before": "something",
+        "after": "soemthing"
+      }
+    ],
+    "stackoverflow:74112099": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 84,
+        "end": 98,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:74120708": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 380,
+        "end": 395,
+        "before": "I would like to",
+        "after": "I want to"
+      }
+    ],
+    "stackoverflow:74251283": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 34,
+        "end": 48,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 28,
+        "end": 33,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:74764302": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 372,
+        "end": 389,
+        "before": "is there a way to",
+        "after": "is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 147,
+        "end": 152,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:75449454": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 570,
+        "end": 577,
+        "before": "because",
+        "after": "becuase"
+      }
+    ],
+    "stackoverflow:76460432": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 238,
+        "end": 253,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 38,
+        "end": 44,
+        "before": "really",
+        "after": "relaly"
+      }
+    ],
+    "stackoverflow:76617316": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 429,
+        "end": 446,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 890,
+        "end": 896,
+        "before": "please",
+        "after": "pelase"
+      }
+    ],
+    "stackoverflow:76734425": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 262,
+        "end": 270,
+        "before": "How do I",
+        "after": "How can I"
+      }
+    ],
+    "stackoverflow:76830702": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 71,
+        "end": 86,
+        "before": "I would like to",
+        "after": "I want to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 235,
+        "end": 244,
+        "before": "something",
+        "after": "somtehing"
+      }
+    ],
+    "stackoverflow:76973907": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 80,
+        "end": 86,
+        "before": "should",
+        "after": "sholud"
+      }
+    ],
+    "stackoverflow:77060130": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 192,
+        "end": 197,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:77391664": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 454,
+        "end": 459,
+        "before": "could",
+        "after": "cuold"
+      }
+    ],
+    "stackoverflow:77704406": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 212,
+        "end": 221,
+        "before": "something",
+        "after": "somtehing"
+      }
+    ],
+    "stackoverflow:77712635": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 26,
+        "end": 31,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:77790099": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 167,
+        "end": 172,
+        "before": "where",
+        "after": "whree"
+      }
+    ],
+    "stackoverflow:77824830": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 83,
+        "end": 88,
+        "before": "where",
+        "after": "wehre"
+      }
+    ],
+    "stackoverflow:78327682": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 35,
+        "end": 40,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:78450595": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 388,
+        "end": 393,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:78529013": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 129,
+        "end": 142,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 329,
+        "end": 334,
+        "before": "which",
+        "after": "whcih"
+      }
+    ],
+    "stackoverflow:78699894": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 690,
+        "end": 707,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 604,
+        "end": 609,
+        "before": "while",
+        "after": "wihle"
+      }
+    ],
+    "stackoverflow:78711552": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 13,
+        "before": "I'm trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:78763118": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 678,
+        "end": 683,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:79292084": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 907,
+        "end": 924,
+        "before": "Is there a way to",
+        "after": "Is it possible to"
+      },
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 798,
+        "end": 803,
+        "before": "which",
+        "after": "wihch"
+      }
+    ],
+    "stackoverflow:79306481": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 117,
+        "end": 122,
+        "before": "would",
+        "after": "wolud"
+      }
+    ],
+    "stackoverflow:79361674": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 426,
+        "end": 432,
+        "before": "should",
+        "after": "sohuld"
+      }
+    ],
+    "stackoverflow:79465001": [
+      {
+        "kind": "paraphrase",
+        "field": "body_text",
+        "start": 0,
+        "end": 14,
+        "before": "I am trying to",
+        "after": "I am attempting to"
+      }
+    ],
+    "stackoverflow:79496136": [
+      {
+        "kind": "typo",
+        "field": "body_text",
+        "start": 47,
+        "end": 52,
+        "before": "where",
+        "after": "wehre"
+      }
+    ]
+  }
+}
