@@ -3,7 +3,7 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
@@ -26,7 +26,7 @@ from incident_copilot.infrastructure.search_configuration import (
     load_search_configuration,
 )
 from incident_copilot.main import create_app
-from incident_copilot.runtime import Resources, database_resources
+from incident_copilot.runtime import database_resources
 
 TEST_DATABASE = "incident_copilot_test"
 PASSWORD = "ExamplePassword123"
@@ -234,23 +234,24 @@ class FixtureSearcher:
 @pytest.fixture
 def forward_client(migrated_settings: Settings) -> Iterator[TestClient]:
     @contextmanager
-    def resources(config: Settings) -> Iterator[Resources]:
-        with database_resources(config) as db:
-            registry = SearchRegistry(
-                load_search_configuration(),
-                {
-                    ("bm25", "matplotlib"): FixtureSearcher(),
-                    ("bge", "matplotlib"): FixtureSearcher(),
-                },
-            )
-            yield replace(db, search_registry=registry)
+    def search_factory() -> Iterator[SearchRegistry]:
+        configuration = load_search_configuration()
+        domains = configuration.pipelines[0].domains
+        yield SearchRegistry(
+            configuration,
+            {("bm25", domain): FixtureSearcher() for domain in domains}
+            | {("bge", domain): FixtureSearcher() for domain in domains},
+        )
 
+    resources = partial(database_resources, search_factory=search_factory)
     with TestClient(create_app(migrated_settings, resources)) as client:
         yield client
 
 
 def test_forward_saves_exact_history_and_counts_each_search_once(forward_client):
     client = forward_client
+    assert client.get("/health").status_code == 200
+    assert all(p["ready"] for p in client.get("/models").json()["pipelines"])
     _, first = sign_up(client, "first-user")
     _, second = sign_up(client, "second-user")
     body = {

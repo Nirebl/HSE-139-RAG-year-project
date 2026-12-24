@@ -19,7 +19,9 @@ class PipelineResponse(BaseModel):
     version: str
     description: str
     domains: tuple[str, ...]
-    ready: bool
+    ready: bool = Field(
+        description="All required indexes are ready in every listed domain."
+    )
 
 
 class ModelsResponse(BaseModel):
@@ -30,12 +32,18 @@ class ModelsResponse(BaseModel):
 class ForwardRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
 
-    query: str = Field(min_length=1, max_length=2000)
-    domain: str = Field(min_length=1)
-    pipeline_id: str | None = Field(default=None, min_length=1)
+    query: str = Field(
+        min_length=1, max_length=2000, examples=["How to normalize a colormap?"]
+    )
+    domain: str = Field(min_length=1, examples=["matplotlib"])
+    pipeline_id: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Omit to use the default from GET /models.",
+    )
     top_k: Annotated[int, Field(ge=1)] | SkipJsonSchema[None] = Field(
         default_factory=lambda: None,
-        description="Result limit. Omit to use the configured default.",
+        description="Result limit. The bundled configuration permits 1–20 and defaults to 5.",
     )
 
     @field_validator("top_k")
@@ -46,7 +54,7 @@ class ForwardRequest(BaseModel):
         return value
 
 
-@router.get("/models")
+@router.get("/models", summary="List configured search pipelines and readiness")
 def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsResponse:
     registry = resources.search_registry
     if registry is None:
@@ -68,9 +76,19 @@ def models(resources: Annotated[Resources, Depends(get_resources)]) -> ModelsRes
 
 @router.post(
     "/forward",
+    summary="Search documentation and save the ranked pages to your history",
+    description=(
+        "Use a bearer token from POST /auth/token. Select a domain and optionally a pipeline "
+        "from GET /models. An empty result is a successful search. GET /history returns "
+        "the stored pages and DELETE /history removes the user's history."
+    ),
     responses={
         401: {"description": "Missing or invalid bearer token"},
-        503: {"description": "Search pipeline or required storage unavailable"},
+        422: {
+            "description": "Invalid request, unknown domain or pipeline, or excessive result limit"
+        },
+        503: {"description": "search_unavailable or storage_unavailable"},
+        500: {"description": "Unexpected search failure"},
     },
 )
 def forward(

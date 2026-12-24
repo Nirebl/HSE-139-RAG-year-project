@@ -28,6 +28,11 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--username", required=True)
+    parser.add_argument(
+        "--search-ready",
+        action="store_true",
+        help="Expect the default pipeline and its indexes to be ready.",
+    )
 
     parser.add_argument(
         "--login-only",
@@ -43,12 +48,23 @@ def main():
     assert status == 200
     assert body == {"status": "alive"}
 
-    status, body = request("/health")
+    status, catalogue = request("/models")
+    assert status == 200
+    status, info = request("/info")
+    assert status == 200
+    default = catalogue["default_pipeline"]
+    assert default == info["default_pipeline"]
+    pipeline = next(p for p in catalogue["pipelines"] if p["id"] == default)
+    assert pipeline["ready"] is args.search_ready
+    assert set(info["domains"]) == {
+        domain for p in catalogue["pipelines"] for domain in p["domains"]
+    }
 
-    assert status == 503
+    status, body = request("/health")
+    assert status == (200 if args.search_ready else 503)
     assert body["checks"]["database"] is True
-    assert body["checks"]["default_pipeline"] is False
-    assert body["checks"]["indexes"] is False
+    assert body["checks"]["default_pipeline"] is args.search_ready
+    assert body["checks"]["indexes"] is args.search_ready
 
     if not args.login_only:
         data = json.dumps(

@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
+from functools import partial
 from unittest.mock import create_autospec
 
 import pytest
@@ -18,7 +19,11 @@ from incident_copilot.infrastructure.search_configuration import (
     load_search_configuration,
 )
 from incident_copilot.main import create_app
-from incident_copilot.runtime import Resources, development_resources
+from incident_copilot.runtime import (
+    Resources,
+    database_resources,
+    development_resources,
+)
 
 DOMAINS = ("matplotlib", "blender", "qgis")
 QUERY = "How to normalize a colormap?"
@@ -451,6 +456,88 @@ def test_failed_error_metric_preserves_original_search_error(
 def test_search_routes_are_documented_with_the_correct_auth_requirements(client):
     schema = client.get("/openapi.json").json()
     assert "security" not in schema["paths"]["/models"]["get"]
-    assert schema["paths"]["/forward"]["post"]["security"] == [
-        {"OAuth2PasswordBearer": []}
-    ]
+    forward = schema["paths"]["/forward"]["post"]
+    assert forward["security"] == [{"OAuth2PasswordBearer": []}]
+    assert set(forward["responses"]) == {"200", "401", "422", "503", "500"}
+    request = schema["components"]["schemas"]["ForwardRequest"]
+    assert set(request["required"]) == {"query", "domain"}
+    assert request["properties"]["top_k"]["type"] == "integer"
+
+
+def test_search_factory_runs_once_per_lifespan_and_releases_resources(
+    settings, searchers
+):
+    events = []
+    bm25, _ = searchers
+
+    @contextmanager
+    def search_factory():
+        events.append("started")
+        try:
+            yield SearchRegistry(
+                load_search_configuration(), {("bm25", d): bm25 for d in DOMAINS}
+            )
+        finally:
+            events.append("closed")
+
+    resources = partial(database_resources, search_factory=search_factory)
+    with TestClient(create_app(settings, resources)) as client:
+        assert client.get("/models").json()["pipelines"][0]["ready"] is True
+        assert client.get("/info").json()["default_pipeline"] == "bm25"
+        assert events == ["started"]
+    assert events == ["started", "closed"]
+
+
+def test_startup_outage_preserves_liveness_and_catalogue(settings):
+    def search_factory():
+        raise SearchUnavailable("Index missing")
+
+    resources = partial(database_resources, search_factory=search_factory)
+    with TestClient(create_app(settings, resources)) as client:
+        assert client.get("/live").status_code == 200
+        assert client.get("/health").status_code == 503
+        catalogue = client.get("/models").json()
+        assert catalogue["default_pipeline"] == "bm25"
+        assert all(not entry["ready"] for entry in catalogue["pipelines"])
+
+
+@pytest.mark.parametrize("raise_on_failure", [False, True])
+def test_index_outage_is_visible_without_restarting_search(
+    searchers, settings, raise_on_failure
+):
+    bm25, bge = searchers
+    missing = set()
+
+    def index_ready(component, domain):
+        if raise_on_failure and (component, domain) in missing:
+            raise SearchUnavailable("Index temporarily unavailable")
+        return (component, domain) not in missing
+
+    registry = SearchRegistry(
+        load_search_configuration(),
+        {("bm25", domain): bm25 for domain in DOMAINS}
+        | {("bge", domain): bge for domain in DOMAINS},
+        index_ready=index_ready,
+    )
+    with TestClient(app_with_registry(settings, registry)) as client:
+        headers = authenticate(client)
+        assert client.get("/health").status_code == 200
+        missing.add(("bm25", "matplotlib"))
+        health = client.get("/health")
+        assert health.status_code == 503
+        assert health.json()["checks"] == {
+            "database": True,
+            "default_pipeline": True,
+            "indexes": False,
+        }
+        assert client.get("/live").status_code == 200
+        assert [p["ready"] for p in client.get("/models").json()["pipelines"]] == [
+            False,
+            True,
+            False,
+        ]
+        assert client.post("/forward", json=BODY, headers=headers).status_code == 503
+        assert bm25.calls == []
+        missing.clear()
+        assert client.get("/health").status_code == 200
+        assert client.post("/forward", json=BODY, headers=headers).status_code == 200
